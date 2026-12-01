@@ -1,6 +1,7 @@
 "use client";
 
 import Avatar from "@/components/Avatar";
+import { formatMemberDisplayName } from "@/lib/member-display-name";
 import { useState, useTransition, useActionState } from "react";
 import { useRouter } from "next/navigation";
 import type { Miembro } from "./page";
@@ -122,7 +123,7 @@ export default function PlantelClient({ miembros }: { miembros: Miembro[] }) {
                         <option value="">Es nuevo en el grupo</option>
                         {historialesVinculables.map((anterior) => (
                           <option key={anterior.id} value={anterior.id}>
-                            {anterior.display_name} ·{" "}
+                            {formatMemberDisplayName(anterior.display_name, anterior.real_name)} ·{" "}
                             {anterior.status === "invitado" ? "invitado" : "archivado"}
                           </option>
                         ))}
@@ -273,7 +274,7 @@ export default function PlantelClient({ miembros }: { miembros: Miembro[] }) {
                         }))
                       }
                       disabled={isPending}
-                      aria-label={`Cuenta pendiente para vincular con ${m.display_name}`}
+                      aria-label={`Cuenta pendiente para vincular con ${formatMemberDisplayName(m.display_name, m.real_name)}`}
                       className="min-w-0 flex-1 rounded-lg px-2 py-2 text-xs"
                       style={{
                         background: "var(--g2)",
@@ -284,7 +285,7 @@ export default function PlantelClient({ miembros }: { miembros: Miembro[] }) {
                       <option value="">Elegí una solicitud pendiente</option>
                       {pendientesVinculables.map((pendiente) => (
                         <option key={pendiente.id} value={pendiente.id}>
-                          {pendiente.display_name}
+                          {formatMemberDisplayName(pendiente.display_name, pendiente.real_name)}
                         </option>
                       ))}
                     </select>
@@ -366,12 +367,7 @@ function FilaMiembro({
     >
       <Avatar alias={m.display_name} photoUrl={m.photo_url} size={36} />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-semibold">{m.display_name}</div>
-        {m.real_name && (
-          <div className="truncate text-xs" style={{ color: "var(--dim)" }}>
-            {m.real_name}
-          </div>
-        )}
+        <div className="truncate text-sm font-semibold">{formatMemberDisplayName(m.display_name, m.real_name)}</div>
         {m.market_value !== null && (
           <div className="text-xs font-semibold" style={{ color: "var(--gold)" }}>
             Valor de mercado: ${m.market_value.toLocaleString("es-AR")}

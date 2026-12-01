@@ -290,14 +290,14 @@ export default async function CargarResultadosPage({
     })
     .filter((x): x is string => !!x);
 
-  let perfiles: Record<string, { photo_url: string | null }> = {};
+  let perfiles: Record<string, { photo_url: string | null; real_name: string | null }> = {};
   if (userIds.length > 0) {
     const { data: profs } = await supabase
       .from("profiles")
-      .select("id, photo_url")
+      .select("id, photo_url, real_name")
       .in("id", userIds);
     perfiles = Object.fromEntries(
-      (profs ?? []).map((p) => [p.id, { photo_url: p.photo_url }])
+      (profs ?? []).map((p) => [p.id, { photo_url: p.photo_url, real_name: p.real_name }])
     );
   }
 
@@ -311,6 +311,7 @@ export default async function CargarResultadosPage({
     return {
       member_id: a.member_id,
       alias: m?.display_name ?? "—",
+      real_name: m?.user_id ? perfiles[m.user_id]?.real_name?.trim() ?? "" : "",
       is_invitado: m?.status === "invitado",
       photo_url: uid ? perfiles[uid]?.photo_url ?? null : null,
     };

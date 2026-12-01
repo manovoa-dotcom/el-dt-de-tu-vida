@@ -41,6 +41,7 @@ export default async function PartidoPage() {
   let armado: {
     member_id: string;
     alias: string;
+    real_name: string;
     photo_url: string | null;
     armo: boolean;
   }[] = [];
@@ -71,20 +72,21 @@ export default async function PartidoPage() {
       .map((m) => m.user_id)
       .filter((x): x is string => !!x);
 
-    let perfiles: Record<string, { photo_url: string | null }> = {};
+    let perfiles: Record<string, { photo_url: string | null; real_name: string | null }> = {};
     if (userIds.length > 0) {
       const { data: profs } = await supabase
         .from("profiles")
-        .select("id, photo_url")
+        .select("id, photo_url, real_name")
         .in("id", userIds);
       perfiles = Object.fromEntries(
-        (profs ?? []).map((p) => [p.id, { photo_url: p.photo_url }])
+        (profs ?? []).map((p) => [p.id, { photo_url: p.photo_url, real_name: p.real_name }])
       );
     }
 
     armado = (miembrosActivos ?? []).map((m) => ({
       member_id: m.id,
       alias: m.display_name,
+      real_name: m.user_id ? perfiles[m.user_id]?.real_name?.trim() ?? "" : "",
       photo_url: m.user_id ? perfiles[m.user_id]?.photo_url ?? null : null,
       armo: armadosSet.has(m.id),
     }));

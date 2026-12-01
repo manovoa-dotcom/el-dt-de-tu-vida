@@ -38,7 +38,7 @@ export default async function InicioPage() {
 
   const { data: miPerfil } = await supabase
     .from("profiles")
-    .select("photo_url")
+    .select("photo_url, real_name")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -93,14 +93,14 @@ export default async function InicioPage() {
     .map((n) => n.author_id)
     .filter((x): x is string => !!x);
 
-  let autores: Record<string, { alias: string; photo: string | null }> = {};
+  let autores: Record<string, { alias: string; realName: string | null; photo: string | null }> = {};
   if (authorIds.length > 0) {
     const { data: profs } = await supabase
       .from("profiles")
-      .select("id, photo_url, display_name")
+      .select("id, photo_url, display_name, real_name")
       .in("id", authorIds);
     autores = Object.fromEntries(
-      (profs ?? []).map((p) => [p.id, { alias: p.display_name, photo: p.photo_url }])
+      (profs ?? []).map((p) => [p.id, { alias: p.display_name, realName: p.real_name, photo: p.photo_url }])
     );
   }
 
@@ -147,7 +147,7 @@ export default async function InicioPage() {
       kind: n.kind as "auto" | "usuario",
       titulo: n.title,
       cuerpo: n.body,
-      authorAlias: autor?.alias ?? null,
+      authorAlias: autor ? `${autor.alias}${autor.realName?.trim() ? ` (${autor.realName.trim().split(/\s+/)[0]})` : ""}` : null,
       authorPhoto: autor?.photo ?? null,
       createdAt: n.created_at,
       reacciones,
@@ -177,7 +177,7 @@ export default async function InicioPage() {
             />
             <div className="min-w-0">
               <h1 className="bebas text-3xl leading-tight">
-                Hola, {membership.display_name}
+                Hola, {membership.display_name}{miPerfil?.real_name?.trim() ? ` (${miPerfil.real_name.trim().split(/\s+/)[0]})` : ""}
               </h1>
               <p className="mt-1 text-xs" style={{ color: "var(--dim)" }}>
                 {grupo.name}

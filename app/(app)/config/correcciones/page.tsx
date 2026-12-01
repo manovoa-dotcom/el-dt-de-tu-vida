@@ -2,6 +2,7 @@ import { getCurrentGroupMembership } from "@/lib/group-context";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
+import { formatMemberDisplayName } from "@/lib/member-display-name";
 
 const DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -39,14 +40,14 @@ export default async function CorreccionesPage() {
     .map((c) => c.by_user_id)
     .filter((x): x is string => !!x);
 
-  let perfiles: Record<string, string> = {};
+  let perfiles: Record<string, { alias: string; real_name: string | null }> = {};
   if (byUserIds.length > 0) {
     const { data: profs } = await supabase
       .from("profiles")
-      .select("id, display_name")
+      .select("id, display_name, real_name")
       .in("id", byUserIds);
     perfiles = Object.fromEntries(
-      (profs ?? []).map((p) => [p.id, p.display_name])
+      (profs ?? []).map((p) => [p.id, { alias: p.display_name, real_name: p.real_name }])
     );
   }
 
@@ -56,7 +57,9 @@ export default async function CorreccionesPage() {
       id: c.id,
       entity: c.entity as string,
       description: c.description,
-      byAlias: c.by_user_id ? perfiles[c.by_user_id] ?? "—" : "—",
+      byAlias: c.by_user_id && perfiles[c.by_user_id]
+        ? formatMemberDisplayName(perfiles[c.by_user_id].alias, perfiles[c.by_user_id].real_name)
+        : "—",
       createdAt: c.created_at,
       fechaTexto: `${DIAS[fecha.getDay()]} ${fecha.getDate()} ${MESES[fecha.getMonth()]} · ${String(fecha.getHours()).padStart(2, "0")}:${String(fecha.getMinutes()).padStart(2, "0")}`,
     };

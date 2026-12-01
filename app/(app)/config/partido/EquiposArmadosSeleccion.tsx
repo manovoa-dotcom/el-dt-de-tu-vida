@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { formatMemberDisplayName } from "@/lib/member-display-name";
 import { avisarEquiposPendientes } from "./actions";
 
 type MiembroArmado = {
   member_id: string;
   alias: string;
+  real_name: string;
   photo_url: string | null;
   armo: boolean;
 };
@@ -86,9 +88,9 @@ export default function EquiposArmadosSeleccion({
               {miembro.armo ? (
                 <span aria-label="Equipo armado" className="flex h-5 w-5 flex-none items-center justify-center rounded-full text-[10px] font-bold" style={{ background: "var(--gold)", color: "#12261c" }}>✓</span>
               ) : (
-                <input type="checkbox" checked={seleccionados.includes(miembro.member_id)} onChange={() => setSeleccionados((actuales) => actuales.includes(miembro.member_id) ? actuales.filter((id) => id !== miembro.member_id) : [...actuales, miembro.member_id])} aria-label={`Seleccionar a ${miembro.alias} para recordatorio`} className="h-5 w-5 flex-none accent-amber-400" />
+                <input type="checkbox" checked={seleccionados.includes(miembro.member_id)} onChange={() => setSeleccionados((actuales) => actuales.includes(miembro.member_id) ? actuales.filter((id) => id !== miembro.member_id) : [...actuales, miembro.member_id])} aria-label={`Seleccionar a ${formatMemberDisplayName(miembro.alias, miembro.real_name)} para recordatorio`} className="h-5 w-5 flex-none accent-amber-400" />
               )}
-              <span className="flex-1 truncate text-sm" style={{ color: miembro.armo ? "var(--tx)" : "var(--dim)", fontWeight: miembro.armo ? 600 : 400 }}>{miembro.alias}</span>
+              <span className="flex-1 truncate text-sm" style={{ color: miembro.armo ? "var(--tx)" : "var(--dim)", fontWeight: miembro.armo ? 600 : 400 }}>{formatMemberDisplayName(miembro.alias, miembro.real_name)}</span>
               {miembro.armo && <span className="text-[10px]" style={{ color: "var(--gold)" }}>Listo</span>}
             </label>
           ))}

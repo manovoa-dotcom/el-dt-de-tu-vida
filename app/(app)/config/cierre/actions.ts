@@ -1,6 +1,7 @@
 "use server";
 import { getCurrentGroupMembership } from "@/lib/group-context";
 import { calcularPuntajeDT } from "@/lib/puntaje-dt";
+import { formatMemberDisplayName } from "@/lib/member-display-name";
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
@@ -214,14 +215,14 @@ export async function cerrarTemporada(): Promise<ActionResult> {
     .map((m) => m.user_id)
     .filter((x): x is string => !!x);
 
-  let perfiles: Record<string, { photo_url: string | null }> = {};
+  let perfiles: Record<string, { photo_url: string | null; real_name: string | null }> = {};
   if (userIds.length > 0) {
     const { data: profs } = await supabase
       .from("profiles")
-      .select("id, photo_url")
+      .select("id, photo_url, real_name")
       .in("id", userIds);
     perfiles = Object.fromEntries(
-      (profs ?? []).map((p) => [p.id, { photo_url: p.photo_url }])
+      (profs ?? []).map((p) => [p.id, { photo_url: p.photo_url, real_name: p.real_name }])
     );
   }
 
@@ -229,7 +230,7 @@ export async function cerrarTemporada(): Promise<ActionResult> {
     (miembros ?? []).map((m) => [
       m.id,
       {
-        alias: m.display_name,
+        alias: formatMemberDisplayName(m.display_name, m.user_id ? perfiles[m.user_id]?.real_name : null),
         is_invitado: m.status === "invitado",
         photo_url: m.user_id ? perfiles[m.user_id]?.photo_url ?? null : null,
       },

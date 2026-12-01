@@ -13,6 +13,7 @@ export type FechaLite = {
 export type JugadorEnFecha = {
   member_id: string;
   alias: string;
+  real_name: string;
   photo_url: string | null;
   points: number;
 };
@@ -29,6 +30,7 @@ export type EquipoDTFecha = {
 export type DTRanking = {
   member_id: string;
   alias: string;
+  real_name: string;
   photo_url: string | null;
   is_me: boolean;
   total_points: number;
@@ -64,6 +66,7 @@ export type TarjetaDetalle = {
 export type JugadorRanking = {
   member_id: string;
   alias: string;
+  real_name: string;
   photo_url: string | null;
   is_invitado: boolean;
   is_me: boolean;
@@ -168,14 +171,14 @@ export default async function RankingPage() {
     .map((m) => m.user_id)
     .filter((x): x is string => !!x);
 
-  let perfiles: Record<string, { photo_url: string | null }> = {};
+  let perfiles: Record<string, { photo_url: string | null; real_name: string | null }> = {};
   if (userIds.length > 0) {
     const { data: profs } = await supabase
       .from("profiles")
-      .select("id, photo_url")
+      .select("id, photo_url, real_name")
       .in("id", userIds);
     perfiles = Object.fromEntries(
-      (profs ?? []).map((p) => [p.id, { photo_url: p.photo_url }])
+      (profs ?? []).map((p) => [p.id, { photo_url: p.photo_url, real_name: p.real_name }])
     );
   }
 
@@ -184,6 +187,7 @@ export default async function RankingPage() {
       m.id,
       {
         alias: m.display_name,
+        real_name: m.user_id ? perfiles[m.user_id]?.real_name?.trim() ?? "" : "",
         is_invitado: m.status === "invitado",
         is_admin: m.role === "admin",
         photo_url: m.user_id ? perfiles[m.user_id]?.photo_url ?? null : null,
@@ -344,6 +348,7 @@ export default async function RankingPage() {
         return {
           member_id: p.member_id,
           alias: mm?.alias ?? "—",
+          real_name: mm?.real_name ?? "",
           photo_url: mm?.photo_url ?? null,
           points: puntosMap.get(p.member_id) ?? 0,
         };
@@ -356,6 +361,7 @@ export default async function RankingPage() {
           return {
             member_id: suplentePick.member_id,
             alias: mm?.alias ?? "—",
+            real_name: mm?.real_name ?? "",
             photo_url: mm?.photo_url ?? null,
             points: puntosMap.get(suplentePick.member_id) ?? 0,
           };
@@ -420,6 +426,7 @@ export default async function RankingPage() {
       return {
         member_id: m.id,
         alias: info?.alias ?? "—",
+        real_name: info?.real_name ?? "",
         photo_url: info?.photo_url ?? null,
         is_me: m.id === membership.id,
         total_points: dtTotales.get(m.id) ?? 0,
@@ -506,6 +513,7 @@ export default async function RankingPage() {
       return {
         member_id: m.id,
         alias: info?.alias ?? "—",
+        real_name: info?.real_name ?? "",
         photo_url: info?.photo_url ?? null,
         is_invitado: info?.is_invitado ?? false,
         is_me: m.id === membership.id,

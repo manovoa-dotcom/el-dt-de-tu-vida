@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import AuthCrest from "@/components/AuthCrest";
 import { createClient } from "@/lib/supabase/client";
@@ -11,7 +10,6 @@ export default function LoginClient({
 }: {
   groupSlug: string | null;
 }) {
-  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -50,19 +48,26 @@ export default function LoginClient({
     setLoading(true);
     const supabase = createClient();
 
-    const { error: err } = await supabase.auth.signInWithPassword({
-      email,
-      password: clave,
-    });
+    try {
+      const { error: err } = await supabase.auth.signInWithPassword({
+        email,
+        password: clave,
+      });
 
-    if (err) {
-      setError("Email o clave incorrectos");
+      if (err) {
+        setError("No se pudo iniciar sesión. Revisá el email y la clave.");
+        setLoading(false);
+        return;
+      }
+
+      // A full navigation makes the server read the fresh Supabase session cookie.
+      window.location.assign(
+        groupSlug ? `/unirse/${encodeURIComponent(groupSlug)}` : "/inicio"
+      );
+    } catch {
+      setError("No se pudo conectar para iniciar sesión. Probá de nuevo.");
       setLoading(false);
-      return;
     }
-
-    router.push(groupSlug ? `/unirse/${encodeURIComponent(groupSlug)}` : "/inicio");
-    router.refresh();
   }
 
   return (

@@ -3,6 +3,7 @@
 import { useState, useEffect, useTransition, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Avatar from "@/components/Avatar";
+import { formatMemberDisplayName } from "@/lib/member-display-name";
 import type { Fila, MiPick } from "./page";
 import {
   anotarse,
@@ -467,7 +468,7 @@ export default function ConvocatoriaClient({
                     >
                       <Avatar alias={c.alias} photoUrl={c.photo_url} size={32} />
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-sm font-medium">{c.alias}</div>
+                        <div className="truncate text-sm font-medium">{formatMemberDisplayName(c.alias, c.real_name)}</div>
                       </div>
                       <span
                         className="flex h-5 w-5 flex-none items-center justify-center rounded-md border text-[11px] font-bold transition"
@@ -822,7 +823,7 @@ export default function ConvocatoriaClient({
                     >
                       <Avatar alias={c.alias} photoUrl={c.photo_url} size={32} />
                       <div className="min-w-0 flex-1 truncate text-sm font-medium">
-                        {c.alias}
+                        {formatMemberDisplayName(c.alias, c.real_name)}
                       </div>
                       <button
                         type="button"
@@ -852,7 +853,7 @@ export default function ConvocatoriaClient({
                         style={{ background: sel ? "rgba(242,182,50,0.1)" : "transparent", borderTop: "1px solid rgba(255,255,255,0.04)", opacity: bloqueado && !sel ? 0.4 : 1 }}
                       >
                         <Avatar alias={c.alias} photoUrl={c.photo_url} size={32} />
-                        <span className="min-w-0 flex-1 truncate text-sm font-medium">{c.alias}</span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium">{formatMemberDisplayName(c.alias, c.real_name)}</span>
                         <span className="flex h-5 w-5 flex-none items-center justify-center rounded-md border text-[11px] font-bold" style={{ borderColor: sel ? "var(--gold)" : "rgba(255,255,255,0.25)", background: sel ? "var(--gold)" : "transparent", color: sel ? "#12261c" : "transparent" }}>
                           ✓
                         </span>
@@ -944,7 +945,7 @@ export default function ConvocatoriaClient({
                     >
                       <Avatar alias={c.alias} photoUrl={c.photo_url} size={32} />
                       <div className="min-w-0 flex-1">
-                        <div className="truncate text-sm font-medium">{c.alias}</div>
+                        <div className="truncate text-sm font-medium">{formatMemberDisplayName(c.alias, c.real_name)}</div>
                       </div>
                       <button
                         type="button"
@@ -988,7 +989,7 @@ export default function ConvocatoriaClient({
                       >
                         <Avatar alias={c.alias} photoUrl={c.photo_url} size={32} />
                         <div className="min-w-0 flex-1">
-                          <div className="truncate text-sm font-medium">{c.alias}</div>
+                          <div className="truncate text-sm font-medium">{formatMemberDisplayName(c.alias, c.real_name)}</div>
                         </div>
                         <span
                           className="flex h-5 w-5 flex-none items-center justify-center rounded-md border text-[11px] font-bold transition"
@@ -1074,7 +1075,7 @@ function FilaConvocado({
       <Avatar alias={c.alias} photoUrl={c.photo_url} size={36} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <span className="truncate text-sm font-semibold">{c.alias}</span>
+          <span className="truncate text-sm font-semibold">{formatMemberDisplayName(c.alias, c.real_name)}</span>
           {c.is_me && (
             <span className="text-[10px]" style={{ color: "var(--gold)" }}>
               · vos
@@ -1156,7 +1157,7 @@ function FilaEspera({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className="truncate text-sm font-semibold" style={{ color: "var(--dim)" }}>
-            {c.alias}
+            {formatMemberDisplayName(c.alias, c.real_name)}
           </span>
           {c.is_me && (
             <span className="text-[10px]" style={{ color: "var(--gold)" }}>

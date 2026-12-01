@@ -13,6 +13,7 @@ import {
 } from "@/lib/fecha";
 import { getDTAvatarUrl } from "@/lib/dt-avatars";
 import { getPlayerAvatarUrl } from "@/lib/player-avatars";
+import { formatMemberDisplayName } from "@/lib/member-display-name";
 import { formatearPuntos } from "@/lib/puntaje-dt";
 import type {
   DTResultado,
@@ -185,7 +186,7 @@ export default function ResultadosClient({
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 id="equipo-dt-titulo" className="bebas text-xl tracking-wider">
-                EQUIPO DE {dtSeleccionado.alias}
+                EQUIPO DE {formatMemberDisplayName(dtSeleccionado.alias, dtSeleccionado.real_name)}
               </h2>
               <p className="text-xs" style={{ color: "var(--dim)" }}>
                 Fecha {partidoActual.number} ·{" "}
@@ -397,7 +398,7 @@ function FilaJugador({
       )}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <span className="truncate text-sm font-semibold">{j.alias}</span>
+          <span className="truncate text-sm font-semibold">{formatMemberDisplayName(j.alias, j.real_name)}</span>
           {j.is_invitado && (
             <span
               className="rounded-full px-1.5 py-0.5 text-[9px] font-bold"
@@ -463,7 +464,7 @@ function FilaDT({
         />
       )}
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-semibold">{dt.alias}</div>
+        <div className="truncate text-sm font-semibold">{formatMemberDisplayName(dt.alias, dt.real_name)}</div>
         <div className="text-[11px]" style={{ color: "var(--dim)" }}>
           {dt.picks_count > 0
             ? `Equipo armado · ${dt.picks_count} jugadores`
