@@ -14,7 +14,7 @@ export default function NombreMiembro({ alias, realName }: Props) {
     <>
       {aliasMostrado}
       {firstName && firstName.toLocaleLowerCase() !== aliasMostrado.trim().toLocaleLowerCase() && (
-        <span className="text-[0.78em] font-semibold" style={{ color: "var(--gold)" }}>
+        <span className="text-[0.78em] font-semibold" style={{ color: "inherit" }}>
           {" "}({firstName})
         </span>
       )}
