@@ -2,7 +2,7 @@ import { getCurrentGroupMembership } from "@/lib/group-context";
 import { createClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { formatMemberDisplayName } from "@/lib/member-display-name";
+import NombreMiembro from "@/components/NombreMiembro";
 
 const DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
 const MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -57,9 +57,8 @@ export default async function CorreccionesPage() {
       id: c.id,
       entity: c.entity as string,
       description: c.description,
-      byAlias: c.by_user_id && perfiles[c.by_user_id]
-        ? formatMemberDisplayName(perfiles[c.by_user_id].alias, perfiles[c.by_user_id].real_name)
-        : "—",
+      byAlias: c.by_user_id && perfiles[c.by_user_id] ? perfiles[c.by_user_id].alias : "—",
+      byRealName: c.by_user_id && perfiles[c.by_user_id] ? perfiles[c.by_user_id].real_name : null,
       createdAt: c.created_at,
       fechaTexto: `${DIAS[fecha.getDay()]} ${fecha.getDate()} ${MESES[fecha.getMonth()]} · ${String(fecha.getHours()).padStart(2, "0")}:${String(fecha.getMinutes()).padStart(2, "0")}`,
     };
@@ -117,6 +116,7 @@ function FilaCorreccion({
     entity: string;
     description: string;
     byAlias: string;
+    byRealName: string | null;
     fechaTexto: string;
   };
 }) {
@@ -147,7 +147,7 @@ function FilaCorreccion({
             {correccion.description}
           </div>
           <div className="mt-1 text-[10px]" style={{ color: "var(--dim)" }}>
-            {correccion.byAlias} · {correccion.fechaTexto}
+            <NombreMiembro alias={correccion.byAlias} realName={correccion.byRealName} /> · {correccion.fechaTexto}
           </div>
         </div>
       </div>

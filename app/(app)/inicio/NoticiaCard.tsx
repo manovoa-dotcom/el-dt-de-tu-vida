@@ -3,6 +3,8 @@
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Avatar from "@/components/Avatar";
+import NombreMiembro from "@/components/NombreMiembro";
+import { formatMemberDisplayName } from "@/lib/member-display-name";
 import { toggleReaccion } from "./actions";
 
 const EMOJIS = ["🔥", "😂", "👏"];
@@ -19,6 +21,7 @@ type Props = {
   titulo: string;
   cuerpo: string | null;
   authorAlias: string | null;
+  authorRealName: string | null;
   authorPhoto: string | null;
   createdAt: string;
   reacciones: Reaccion[];
@@ -30,6 +33,7 @@ export default function NoticiaCard({
   titulo,
   cuerpo,
   authorAlias,
+  authorRealName,
   authorPhoto,
   createdAt,
   reacciones,
@@ -46,7 +50,7 @@ export default function NoticiaCard({
 
   function compartir() {
     const texto = authorAlias
-      ? `${authorAlias} en El DT de tu vida:\n\n${tituloMostrado}`
+      ? `${formatMemberDisplayName(authorAlias, authorRealName)} en El DT de tu vida:\n\n${tituloMostrado}`
       : `${tituloMostrado}\n\nEl DT de tu vida`;
     const url = `https://wa.me/?text=${encodeURIComponent(texto)}`;
     window.open(url, "_blank");
@@ -84,7 +88,7 @@ export default function NoticiaCard({
         <div className="flex items-center gap-2">
           <Avatar alias={authorAlias} photoUrl={authorPhoto} size={28} />
           <div className="min-w-0">
-            <div className="truncate text-xs font-semibold">{authorAlias}</div>
+            <div className="truncate text-xs font-semibold"><NombreMiembro alias={authorAlias} realName={authorRealName} /></div>
             <div className="text-[10px]" style={{ color: "var(--dim)" }}>
               {tiempoRelativo(createdAt)}
             </div>

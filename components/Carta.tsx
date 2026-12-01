@@ -1,9 +1,11 @@
 "use client";
 
 import Avatar from "./Avatar";
+import NombreMiembro from "./NombreMiembro";
 
 type Props = {
   alias: string;
+  realName?: string | null;
   photoUrl: string | null;
   puntos: number;
   posicion?: number | null;
@@ -23,6 +25,7 @@ const SIZES = {
 
 export default function Carta({
   alias,
+  realName,
   photoUrl,
   puntos,
   posicion,
@@ -66,7 +69,7 @@ export default function Carta({
         className="mt-1 truncate text-center font-bold"
         style={{ fontSize: s.name, color: "#fff", maxWidth: "100%", lineHeight: 1.1 }}
       >
-        {alias}
+        <NombreMiembro alias={alias} realName={realName} />
       </div>
       <div
         className="bebas"

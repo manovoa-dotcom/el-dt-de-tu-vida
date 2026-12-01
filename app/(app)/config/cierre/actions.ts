@@ -1,7 +1,6 @@
 "use server";
 import { getCurrentGroupMembership } from "@/lib/group-context";
 import { calcularPuntajeDT } from "@/lib/puntaje-dt";
-import { formatMemberDisplayName } from "@/lib/member-display-name";
 
 import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
@@ -15,6 +14,7 @@ export type ActionResult = {
 type PodioItem = {
   member_id: string;
   alias: string;
+  real_name: string | null;
   photo_url: string | null;
   total_points: number;
 };
@@ -22,6 +22,7 @@ type PodioItem = {
 type PremioItem = {
   member_id: string;
   alias: string;
+  real_name: string | null;
   photo_url: string | null;
   cantidad: number;
   extra?: string;
@@ -230,7 +231,8 @@ export async function cerrarTemporada(): Promise<ActionResult> {
     (miembros ?? []).map((m) => [
       m.id,
       {
-        alias: formatMemberDisplayName(m.display_name, m.user_id ? perfiles[m.user_id]?.real_name : null),
+        alias: m.display_name,
+        real_name: m.user_id ? perfiles[m.user_id]?.real_name ?? null : null,
         is_invitado: m.status === "invitado",
         photo_url: m.user_id ? perfiles[m.user_id]?.photo_url ?? null : null,
       },
@@ -243,6 +245,7 @@ export async function cerrarTemporada(): Promise<ActionResult> {
       return {
         member_id: mid,
         alias: info?.alias ?? "—",
+        real_name: info?.real_name ?? null,
         photo_url: info?.photo_url ?? null,
         total_points: pts,
       };
@@ -301,6 +304,7 @@ export async function cerrarTemporada(): Promise<ActionResult> {
       return {
         member_id: mid,
         alias: info?.alias ?? "—",
+        real_name: info?.real_name ?? null,
         photo_url: info?.photo_url ?? null,
         cantidad: pts,
       };
@@ -322,6 +326,7 @@ export async function cerrarTemporada(): Promise<ActionResult> {
     return {
       member_id: mejor.member_id,
       alias: info?.alias ?? "—",
+      real_name: info?.real_name ?? null,
       photo_url: info?.photo_url ?? null,
       cantidad: mejor.cantidad,
     };
@@ -349,6 +354,7 @@ export async function cerrarTemporada(): Promise<ActionResult> {
       tarjetasPeor = {
         member_id: mid,
         alias: info?.alias ?? "—",
+        real_name: info?.real_name ?? null,
         photo_url: info?.photo_url ?? null,
         cantidad: cant,
       };
@@ -417,6 +423,7 @@ export async function cerrarTemporada(): Promise<ActionResult> {
               .map((g) => miembrosMap.get(g.member_id)?.alias ?? "—")
               .join(", ")
           : info?.alias ?? "—",
+      real_name: ganadoresPresentismo.length === 1 ? info?.real_name ?? null : null,
       photo_url: info?.photo_url ?? null,
       cantidad: mejorRacha,
       extra:

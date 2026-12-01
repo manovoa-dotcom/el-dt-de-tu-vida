@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Avatar from "@/components/Avatar";
+import NombreMiembro from "@/components/NombreMiembro";
 import CartaDT from "@/components/CartaDT";
 import CanchaEquipo from "@/components/CanchaEquipo";
 import {
@@ -186,7 +187,7 @@ export default function ResultadosClient({
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 id="equipo-dt-titulo" className="bebas text-xl tracking-wider">
-                EQUIPO DE {formatMemberDisplayName(dtSeleccionado.alias, dtSeleccionado.real_name)}
+                EQUIPO DE <NombreMiembro alias={dtSeleccionado.alias} realName={dtSeleccionado.real_name} />
               </h2>
               <p className="text-xs" style={{ color: "var(--dim)" }}>
                 Fecha {partidoActual.number} ·{" "}
@@ -350,6 +351,7 @@ function PodioDT({
       <CartaDT
         nombre={dt.real_name}
         alias={dt.alias}
+        realName={dt.real_name}
         photoUrl={dt.photo_url}
         puntos={dt.points}
         posicion={posicion}
@@ -398,7 +400,7 @@ function FilaJugador({
       )}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <span className="truncate text-sm font-semibold">{formatMemberDisplayName(j.alias, j.real_name)}</span>
+          <span className="truncate text-sm font-semibold"><NombreMiembro alias={j.alias} realName={j.real_name} /></span>
           {j.is_invitado && (
             <span
               className="rounded-full px-1.5 py-0.5 text-[9px] font-bold"
@@ -464,7 +466,7 @@ function FilaDT({
         />
       )}
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-semibold">{formatMemberDisplayName(dt.alias, dt.real_name)}</div>
+        <div className="truncate text-sm font-semibold"><NombreMiembro alias={dt.alias} realName={dt.real_name} /></div>
         <div className="text-[11px]" style={{ color: "var(--dim)" }}>
           {dt.picks_count > 0
             ? `Equipo armado · ${dt.picks_count} jugadores`

@@ -2,6 +2,7 @@
 
 import Avatar from "@/components/Avatar";
 import { formatMemberDisplayName } from "@/lib/member-display-name";
+import NombreMiembro from "@/components/NombreMiembro";
 import { useState, useTransition, useActionState } from "react";
 import { useRouter } from "next/navigation";
 import type { Miembro } from "./page";
@@ -367,7 +368,7 @@ function FilaMiembro({
     >
       <Avatar alias={m.display_name} photoUrl={m.photo_url} size={36} />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-semibold">{formatMemberDisplayName(m.display_name, m.real_name)}</div>
+        <div className="truncate text-sm font-semibold"><NombreMiembro alias={m.display_name} realName={m.real_name} /></div>
         {m.market_value !== null && (
           <div className="text-xs font-semibold" style={{ color: "var(--gold)" }}>
             Valor de mercado: ${m.market_value.toLocaleString("es-AR")}

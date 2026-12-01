@@ -6,6 +6,7 @@ import BotonNotificaciones from "@/components/BotonNotificaciones";
 import NotificacionesPrompt from "@/components/NotificacionesPrompt";
 import Link from "next/link";
 import Avatar from "@/components/Avatar";
+import NombreMiembro from "@/components/NombreMiembro";
 import BotonAnotarse from "./BotonAnotarse";
 import NoticiaForm from "./NoticiaForm";
 import NoticiaCard from "./NoticiaCard";
@@ -147,7 +148,8 @@ export default async function InicioPage() {
       kind: n.kind as "auto" | "usuario",
       titulo: n.title,
       cuerpo: n.body,
-      authorAlias: autor ? `${autor.alias}${autor.realName?.trim() ? ` (${autor.realName.trim().split(/\s+/)[0]})` : ""}` : null,
+      authorAlias: autor?.alias ?? null,
+      authorRealName: autor?.realName ?? null,
       authorPhoto: autor?.photo ?? null,
       createdAt: n.created_at,
       reacciones,
@@ -177,7 +179,7 @@ export default async function InicioPage() {
             />
             <div className="min-w-0">
               <h1 className="bebas text-3xl leading-tight">
-                Hola, {membership.display_name}{miPerfil?.real_name?.trim() ? ` (${miPerfil.real_name.trim().split(/\s+/)[0]})` : ""}
+                Hola, <NombreMiembro alias={membership.display_name} realName={miPerfil?.real_name} />
               </h1>
               <p className="mt-1 text-xs" style={{ color: "var(--dim)" }}>
                 {grupo.name}
@@ -330,6 +332,7 @@ export default async function InicioPage() {
               titulo={n.titulo}
               cuerpo={n.cuerpo}
               authorAlias={n.authorAlias}
+              authorRealName={n.authorRealName}
               authorPhoto={n.authorPhoto}
               createdAt={n.createdAt}
               reacciones={n.reacciones}

@@ -6,6 +6,7 @@ import { useTransition, useState } from "react";
 import Avatar from "@/components/Avatar";
 import Carta from "@/components/Carta";
 import CanchaEquipo from "@/components/CanchaEquipo";
+import NombreMiembro from "@/components/NombreMiembro";
 import { formatearPuntos } from "@/lib/puntaje-dt";
 import { formatMemberDisplayName } from "@/lib/member-display-name";
 import { anularTarjeta, rehabilitarTarjeta } from "./actions";
@@ -223,7 +224,8 @@ export default function RankingClient({
       {dtDelAnio && (
         <div className="mx-3 mt-3 flex justify-center">
           <Carta
-            alias={formatMemberDisplayName(dtDelAnio.alias, dtDelAnio.real_name)}
+            alias={dtDelAnio.alias}
+            realName={dtDelAnio.real_name}
             photoUrl={dtDelAnio.photo_url}
             puntos={dtDelAnio.total_points}
             posicion={1}
@@ -239,7 +241,8 @@ export default function RankingClient({
           <CanchaEquipo
             titulares={equipoIdealAnio.map((j) => ({
               member_id: j.member_id,
-              alias: formatMemberDisplayName(j.alias, j.real_name),
+              alias: j.alias,
+              real_name: j.real_name,
               photo_url: j.photo_url,
               points: j.total_points,
               posicion:
@@ -354,7 +357,7 @@ function FilaDT({
         {posicion}
       </span>
       <Avatar
-        alias={formatMemberDisplayName(dt.alias, dt.real_name)}
+        alias={dt.alias}
         photoUrl={dt.photo_url}
         size={40}
         ringColor={posicion === 1 ? "var(--gold)" : undefined}
@@ -362,7 +365,7 @@ function FilaDT({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
           <span className="truncate text-sm font-semibold">
-            {formatMemberDisplayName(dt.alias, dt.real_name)}
+            <NombreMiembro alias={dt.alias} realName={dt.real_name} />
             {dt.is_me && (
               <span className="ml-1 text-[10px]" style={{ color: "var(--gold)" }}>
                 · vos
@@ -443,14 +446,14 @@ function FilaJugador({
         {posicion}
       </span>
       <Avatar
-        alias={formatMemberDisplayName(jugador.alias, jugador.real_name)}
+        alias={jugador.alias}
         photoUrl={jugador.photo_url}
         size={40}
         ringColor={posicion === 1 ? "var(--gold)" : undefined}
       />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <span className="truncate text-sm font-semibold">{formatMemberDisplayName(jugador.alias, jugador.real_name)}</span>
+          <span className="truncate text-sm font-semibold"><NombreMiembro alias={jugador.alias} realName={jugador.real_name} /></span>
           {jugador.is_me && (
             <span className="text-[10px]" style={{ color: "var(--gold)" }}>
               · vos
@@ -531,7 +534,8 @@ function FichaDT({
 
       <div className="mt-3 flex justify-center">
         <Carta
-          alias={formatMemberDisplayName(dt.alias, dt.real_name)}
+          alias={dt.alias}
+          realName={dt.real_name}
           photoUrl={dt.photo_url}
           puntos={dt.total_points}
           posicion={posicion}
@@ -632,7 +636,7 @@ function EquipoHistorial({
             <CanchaEquipo
               titulares={eq.titulares.map((j) => ({
                 member_id: j.member_id,
-                alias: formatMemberDisplayName(j.alias, j.real_name),
+                alias: j.alias,
                 real_name: j.real_name,
                 photo_url: j.photo_url,
                 points: j.points,
@@ -641,7 +645,7 @@ function EquipoHistorial({
                 eq.suplente
                   ? {
                       member_id: eq.suplente.member_id,
-                      alias: formatMemberDisplayName(eq.suplente.alias, eq.suplente.real_name),
+                      alias: eq.suplente.alias,
                       real_name: eq.suplente.real_name,
                       photo_url: eq.suplente.photo_url,
                       points: eq.suplente.points,
@@ -694,7 +698,8 @@ function FichaJugador({
 
       <div className="mt-3 flex justify-center">
         <Carta
-          alias={formatMemberDisplayName(jugador.alias, jugador.real_name)}
+          alias={jugador.alias}
+          realName={jugador.real_name}
           photoUrl={jugador.photo_url}
           puntos={jugador.total_points}
           posicion={posicion}

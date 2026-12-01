@@ -3,12 +3,14 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Avatar from "@/components/Avatar";
+import NombreMiembro from "@/components/NombreMiembro";
 import { formatearPuntos } from "@/lib/puntaje-dt";
 import { cerrarTemporada, iniciarNuevaTemporada } from "./actions";
 
 type PremioItem = {
   member_id: string;
   alias: string;
+  real_name?: string | null;
   photo_url: string | null;
   cantidad: number;
   extra?: string;
@@ -17,6 +19,7 @@ type PremioItem = {
 type PodioItem = {
   member_id: string;
   alias: string;
+  real_name?: string | null;
   photo_url: string | null;
   total_points: number;
 };
@@ -273,7 +276,7 @@ export default function CierreClient({
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="text-sm font-bold" style={{ color: "var(--gold)" }}>
-                      🏆 {campeon?.alias ?? "—"}
+                      🏆 {campeon && <NombreMiembro alias={campeon.alias} realName={campeon.real_name} />}
                     </div>
                     <div className="text-[11px]" style={{ color: "var(--dim)" }}>
                       {t.name} · {formatearPuntos(campeon?.total_points ?? 0)} pts
@@ -338,7 +341,7 @@ function ResumenCierreUI({
                     ringColor={orden === 0 ? "var(--gold)" : undefined}
                   />
                   <div className="mt-1 truncate text-center text-xs font-bold" style={{ maxWidth: 90 }}>
-                    {p.alias}
+                    <NombreMiembro alias={p.alias} realName={p.real_name} />
                   </div>
                   <div className="bebas text-xl" style={{ color: "var(--gold)" }}>
                     {formatearPuntos(p.total_points)}
@@ -378,7 +381,7 @@ function ResumenCierreUI({
                   <div className="text-[10px] uppercase tracking-wider" style={{ color: "var(--gold)" }}>
                     DT DEL AÑO
                   </div>
-                  <div className="text-sm font-bold">{r.equipo_ideal.dt.alias}</div>
+                  <div className="text-sm font-bold"><NombreMiembro alias={r.equipo_ideal.dt.alias} realName={r.equipo_ideal.dt.real_name} /></div>
                 </div>
                 <div className="bebas text-xl" style={{ color: "var(--gold)" }}>
                   {formatearPuntos(r.equipo_ideal.dt.total_points)}
@@ -394,7 +397,7 @@ function ResumenCierreUI({
                 >
                   <Avatar alias={j.alias} photoUrl={j.photo_url} size={44} />
                   <div className="mt-1 truncate text-[10px] font-bold text-center" style={{ maxWidth: "100%" }}>
-                    {j.alias}
+                    <NombreMiembro alias={j.alias} realName={j.real_name} />
                   </div>
                   <div className="bebas text-base" style={{ color: "var(--gold)" }}>
                     {j.cantidad}
@@ -415,6 +418,7 @@ function ResumenCierreUI({
             icono="⚽"
             titulo="Goleador"
             alias={r.premios.goleador.alias}
+            realName={r.premios.goleador.real_name}
             cantidad={r.premios.goleador.cantidad}
             extra="goles"
           />
@@ -424,6 +428,7 @@ function ResumenCierreUI({
             icono="🧤"
             titulo="Mejor arquero"
             alias={r.premios.mejor_arquero.alias}
+            realName={r.premios.mejor_arquero.real_name}
             cantidad={r.premios.mejor_arquero.cantidad}
             extra="veces"
           />
@@ -433,6 +438,7 @@ function ResumenCierreUI({
             icono="🔥"
             titulo="Más garra"
             alias={r.premios.mas_garra.alias}
+            realName={r.premios.mas_garra.real_name}
             cantidad={r.premios.mas_garra.cantidad}
             extra="veces"
           />
@@ -442,6 +448,7 @@ function ResumenCierreUI({
             icono="🤝"
             titulo="Buen compañero"
             alias={r.premios.buen_companero.alias}
+            realName={r.premios.buen_companero.real_name}
             cantidad={r.premios.buen_companero.cantidad}
             extra="veces"
           />
@@ -451,6 +458,7 @@ function ResumenCierreUI({
             icono="🟥"
             titulo="Más tarjetas rojas"
             alias={r.premios.tarjetas_rojas.alias}
+            realName={r.premios.tarjetas_rojas.real_name}
             cantidad={r.premios.tarjetas_rojas.cantidad}
             extra="rojas"
             color="var(--red)"
@@ -481,7 +489,7 @@ function ResumenCierreUI({
             />
             <div className="min-w-0 flex-1">
               <div className="text-sm font-bold" style={{ color: "var(--gold)" }}>
-                {r.presentismo_sorpresa.alias}
+                <NombreMiembro alias={r.presentismo_sorpresa.alias} realName={r.presentismo_sorpresa.real_name} />
               </div>
               <div className="text-[11px]" style={{ color: "var(--dim)" }}>
                 {r.presentismo_sorpresa.cantidad} fechas seguidas
@@ -501,6 +509,7 @@ function PremioFila({
   icono,
   titulo,
   alias,
+  realName,
   cantidad,
   extra,
   color,
@@ -508,6 +517,7 @@ function PremioFila({
   icono: string;
   titulo: string;
   alias: string;
+  realName?: string | null;
   cantidad: number;
   extra: string;
   color?: string;
@@ -522,7 +532,7 @@ function PremioFila({
         <div className="text-[10px] uppercase tracking-wider" style={{ color: "var(--dim)" }}>
           {titulo}
         </div>
-        <div className="truncate text-sm font-semibold">{alias}</div>
+        <div className="truncate text-sm font-semibold"><NombreMiembro alias={alias} realName={realName} /></div>
       </div>
       <div className="bebas text-lg" style={{ color: color ?? "var(--gold)" }}>
         {cantidad} <span className="text-[10px]" style={{ color: "var(--dim)" }}>{extra}</span>

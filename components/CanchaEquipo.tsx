@@ -221,6 +221,7 @@ export default function CanchaEquipo({
                 <CartaDT
                   nombre={j.real_name ?? ""}
                   alias={j.alias}
+                  realName={j.real_name}
                   photoUrl={j.photo_url}
                   puntos={j.points}
                   posicion={1}
@@ -248,6 +249,7 @@ export default function CanchaEquipo({
               ) : (
                 <Carta
                   alias={j.alias}
+                  realName={j.real_name}
                   photoUrl={j.photo_url}
                   puntos={j.points}
                   posicion={j.posicion}
@@ -284,6 +286,7 @@ export default function CanchaEquipo({
               <CartaDT
                 nombre={suplente.real_name ?? ""}
                 alias={suplente.alias}
+                realName={suplente.real_name}
                 photoUrl={suplente.photo_url}
                 puntos={
                   suplentePuntosMitad
@@ -328,6 +331,7 @@ export default function CanchaEquipo({
           ) : (
             <Carta
               alias={suplente.alias}
+              realName={suplente.real_name}
               photoUrl={suplente.photo_url}
               puntos={
                 suplentePuntosMitad ? suplente.points / 2 : suplente.points
@@ -413,6 +417,7 @@ function CartaDTModal({
         <CartaDT
           nombre={jugador.real_name ?? ""}
           alias={jugador.alias}
+          realName={jugador.real_name}
           photoUrl={jugador.photo_url}
           puntos={puntos}
           posicion={1}

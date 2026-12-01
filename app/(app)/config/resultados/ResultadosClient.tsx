@@ -3,7 +3,7 @@
 import { useState, useMemo, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Avatar from "@/components/Avatar";
-import { formatMemberDisplayName } from "@/lib/member-display-name";
+import NombreMiembro from "@/components/NombreMiembro";
 import { guardarResultados, type ActionResult } from "./actions";
 
 type Item = {
@@ -504,7 +504,7 @@ function ItemAccordion({
                   <Avatar alias={c.alias} photoUrl={c.photo_url} size={32} />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-medium">
-                      {formatMemberDisplayName(c.alias, c.real_name)}
+                      <NombreMiembro alias={c.alias} realName={c.real_name} />
                     </div>
                     {c.is_invitado && (
                       <div className="text-[10px]" style={{ color: "var(--or)" }}>

@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import Avatar from "./Avatar";
+import NombreMiembro from "./NombreMiembro";
 
 export type JugadorCartaDT = {
   member_id: string;
@@ -18,6 +19,7 @@ export type ItemCartaDT = {
 type Props = {
   nombre: string;
   alias: string;
+  realName?: string | null;
   photoUrl: string | null;
   puntos: number;
   posicion: 1 | 2 | 3;
@@ -42,6 +44,7 @@ const MEDALLAS = {
 export default function CartaDT({
   nombre,
   alias,
+  realName,
   photoUrl,
   puntos,
   posicion,
@@ -170,7 +173,7 @@ export default function CartaDT({
 
       <div className="absolute left-[42%] right-[11%] top-[37%] z-10 text-right">
         <div className="carta-dt-nombre">{nombre || "DT"}</div>
-        <div className="carta-dt-alias">{alias}</div>
+        <div className="carta-dt-alias"><NombreMiembro alias={alias} realName={realName} /></div>
       </div>
 
       <div
