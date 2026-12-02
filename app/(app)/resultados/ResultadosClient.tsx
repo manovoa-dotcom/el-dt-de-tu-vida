@@ -351,7 +351,6 @@ function PodioDT({
       <CartaDT
         nombre={dt.real_name}
         alias={dt.alias}
-        realName={dt.real_name}
         photoUrl={dt.photo_url}
         puntos={dt.points}
         posicion={posicion}

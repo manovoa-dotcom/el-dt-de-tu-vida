@@ -2,7 +2,6 @@
 
 import type { CSSProperties } from "react";
 import Avatar from "./Avatar";
-import NombreMiembro from "./NombreMiembro";
 
 export type JugadorCartaDT = {
   member_id: string;
@@ -19,9 +18,12 @@ export type ItemCartaDT = {
 type Props = {
   nombre: string;
   alias: string;
-  realName?: string | null;
   photoUrl: string | null;
   puntos: number;
+  valorMercado?: number;
+  puntosTabla?: number;
+  posicionTabla?: number | null;
+  cantidadMedallasEquipoIdeal?: number;
   posicion: 1 | 2 | 3;
   fecha: number;
   fechaTexto: string;
@@ -44,9 +46,12 @@ const MEDALLAS = {
 export default function CartaDT({
   nombre,
   alias,
-  realName,
   photoUrl,
   puntos,
+  valorMercado,
+  puntosTabla,
+  posicionTabla,
+  cantidadMedallasEquipoIdeal,
   posicion,
   fecha,
   fechaTexto,
@@ -84,10 +89,14 @@ export default function CartaDT({
   ]
     .sort((a, b) => b.puntosMostrados - a.puntosMostrados)
     .slice(0, 6);
+  const mostrarTablaGeneral =
+    puntosTabla !== undefined &&
+    posicionTabla !== undefined &&
+    cantidadMedallasEquipoIdeal !== undefined;
   const ariaLabel = medallaEquipoIdeal
     ? `Carta de ${alias}, ${puntos} puntos, Equipo Ideal.`
     : sinMedalla
-      ? `Carta de ${nombre || alias}, ${puntos} puntos, con detalle de ítems.`
+      ? `Carta de ${nombre || alias}${valorMercado !== undefined ? `, cotización $${formatPoints(valorMercado)}` : ""}, ${puntos} puntos, con detalle de ítems.`
       : `Ver equipo de ${alias}, ${puntos} puntos, ${medalla.label}. El suplente suma la mitad de sus puntos.`;
   const illustrationVariantClass =
     illustrationVariant === "player"
@@ -133,6 +142,11 @@ export default function CartaDT({
             ? `carta-dt-avatar carta-dt-avatar-ilustracion${illustrationVariantClass}`
             : "carta-dt-avatar carta-dt-avatar-fallback"
         }
+        style={
+          mostrarTablaGeneral
+            ? { top: illustrationUrl ? "10%" : "17%" }
+            : undefined
+        }
       >
         {illustrationUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -171,14 +185,17 @@ export default function CartaDT({
         </div>
       )}
 
-      <div className="absolute left-[42%] right-[11%] top-[37%] z-10 text-right">
+      <div
+        className="absolute left-[42%] right-[11%] top-[37%] z-10 text-right"
+        style={mostrarTablaGeneral ? { top: "46%" } : undefined}
+      >
         <div className="carta-dt-nombre">{nombre || "DT"}</div>
-        <div className="carta-dt-alias"><NombreMiembro alias={alias} realName={realName} /></div>
+        <div className="carta-dt-alias">{alias}</div>
       </div>
 
       <div
         className="absolute left-[11%] right-[11%] z-10"
-        style={{ top: items !== undefined ? "55%" : "50%" }}
+        style={{ top: items !== undefined ? "55%" : valorMercado !== undefined ? "58%" : "50%" }}
       >
         <div className="carta-dt-jugadores">
           {items
@@ -207,6 +224,44 @@ export default function CartaDT({
         </div>
       </div>
 
+      {mostrarTablaGeneral && (
+        <div
+          className="carta-dt-estadisticas-generales absolute left-[11%] right-[11%] z-10"
+          style={{ top: "60%" }}
+        >
+          <div><span>Ranking Grl.</span><b>{posicionTabla ? `#${posicionTabla}` : "—"}</b></div>
+          <div><span>Pts Ranking Grl.</span><b>{formatPoints(puntosTabla)}</b></div>
+          <div>
+            <span className="flex items-center gap-[1cqw]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/cards/medalla-equipo-ideal.png"
+                alt=""
+                aria-hidden="true"
+                className="h-[12cqw] w-[8cqw] object-contain"
+              />
+              Equipo Ideal
+            </span>
+            <b>{cantidadMedallasEquipoIdeal}</b>
+          </div>
+        </div>
+      )}
+
+      {valorMercado !== undefined && (
+        <div
+          className={`absolute left-[11%] right-[11%] top-[52%] z-10 flex items-baseline justify-between rounded-[2cqw] bg-[rgba(7,25,15,0.62)] px-[2cqw] py-[1cqw] text-white${mostrarTablaGeneral ? " carta-dt-cotizacion-destacada" : ""}`}
+          style={{ top: mostrarTablaGeneral ? "85%" : undefined }}
+        >
+          <span className="text-[5cqw] font-bold uppercase tracking-wide text-[var(--gold)]">
+            {mostrarTablaGeneral ? "Cotización" : "Valor de mercado"}
+          </span>
+          <b className="font-[var(--font-bebas)] text-[8cqw] leading-none text-[var(--gold)]">
+            {mostrarTablaGeneral ? "$" : ""}{formatPoints(valorMercado)}
+          </b>
+        </div>
+      )}
+
+      {!mostrarTablaGeneral && (
       <div className="carta-dt-footer absolute bottom-[6.5%] left-[11%] right-[11%] z-10 flex items-end justify-between">
         <div className="text-left">
           <div className="carta-dt-fecha">FECHA {fecha}</div>
@@ -217,6 +272,7 @@ export default function CartaDT({
           <span className="carta-dt-puntos">{puntos}</span>
         </div>
       </div>
+      )}
     </button>
   );
 }

@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import BotonAyuda from "@/components/BotonAyuda";
+import BotonNotificaciones from "@/components/BotonNotificaciones";
 
 const TABS = [
   { href: "/inicio", icon: "🏠", label: "Inicio" },
@@ -17,12 +19,14 @@ type Props = {
   isAdmin: boolean;
   badgeInicio?: number;
   badgeConfig?: number;
+  badgeElecciones?: number;
 };
 
 export default function TabBar({
   isAdmin,
   badgeInicio = 0,
   badgeConfig = 0,
+  badgeElecciones = 0,
 }: Props) {
 
   const pathname = usePathname();
@@ -38,12 +42,16 @@ export default function TabBar({
     router.refresh();
   }
 
-  const tabs = TABS.filter((t) => !t.adminOnly || isAdmin);
+  const tabs = [
+    ...TABS.slice(0, 4),
+    { href: "/elecciones", icon: "🗳️", label: "Elecciones" },
+    ...TABS.slice(4),
+  ].filter((t) => !("adminOnly" in t) || !t.adminOnly || isAdmin);
 
   return (
     <>
       <nav
-        className="fixed bottom-0 left-0 right-0 z-50 flex border-t"
+        className="fixed bottom-0 left-0 right-0 z-50 flex border-t lg:inset-y-0 lg:right-auto lg:h-screen lg:w-60 lg:flex-col lg:items-stretch lg:gap-1 lg:border-b-0 lg:border-r lg:px-4 lg:py-6"
 id="onboarding-tabbar"
         style={{
           background: "#06120b",
@@ -51,7 +59,14 @@ id="onboarding-tabbar"
           paddingBottom: "env(safe-area-inset-bottom)",
         }}
       >
-               {tabs.map((t) => {
+        <div className="hidden border-b border-white/10 pb-5 lg:block">
+          <div className="bebas text-2xl tracking-wide text-white">El DT de tu vida</div>
+          <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.22em]" style={{ color: "var(--gold)" }}>
+            Tu liga, cada fecha
+          </div>
+        </div>
+        <div className="flex flex-1 lg:flex-col lg:gap-1">
+          {tabs.map((t) => {
           const active = pathname.startsWith(t.href);
           const badge =
             t.href === "/inicio"
@@ -69,11 +84,16 @@ id="onboarding-tabbar"
                   ? "onboarding-tab-resultados"
                   : undefined
               }
-              className="relative flex-1 py-2 text-center no-underline transition"
-              style={{ color: active ? "var(--gold)" : "var(--dim)" }}
+              className={`relative flex-1 py-2 text-center no-underline transition lg:flex lg:flex-none lg:items-center lg:rounded-xl lg:px-3 lg:py-3 lg:text-left hover:lg:bg-white/5 ${t.href === "/elecciones" ? "hidden lg:flex" : ""}`}
+              style={{
+                color: active ? "var(--gold)" : "var(--dim)",
+                background: active ? "linear-gradient(90deg, rgba(242,182,50,0.12), transparent)" : undefined,
+                boxShadow: active ? "inset 3px 0 0 var(--gold)" : undefined,
+              }}
             >
-              <div className="relative inline-block">
-                <div className="text-lg leading-none">{t.icon}</div>
+              <div className="relative inline-flex flex-col items-center lg:w-full lg:flex-1 lg:flex-row lg:items-center lg:gap-3">
+                <div className="text-lg leading-none lg:text-base">{t.icon}</div>
+                <div className="mt-1 text-[10px] font-medium lg:mt-0 lg:text-sm">{t.label}</div>
                 {mostrarBadge && (
                   <span
                     className="absolute -right-2 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-bold"
@@ -87,15 +107,38 @@ id="onboarding-tabbar"
                   </span>
                 )}
               </div>
-              <div className="mt-1 text-[10px] font-medium">{t.label}</div>
+              {t.href === "/elecciones" && badgeElecciones > 0 && (
+                <span
+                  className="ml-auto hidden rounded-full px-2 py-0.5 text-[10px] font-semibold lg:inline-flex"
+                  style={{ background: "var(--red)", color: "#fff" }}
+                >
+                  abiertas
+                </span>
+              )}
             </Link>
           );
-        })}
+          })}
+        </div>
+
+        <div className="hidden flex-col gap-3 border-t border-white/10 pt-5 lg:mt-auto lg:flex">
+          <Link href="/como-se-juega" className="flex items-center gap-3 px-3 text-sm no-underline" style={{ color: "var(--dim)" }}>
+            <span aria-hidden="true">❓</span> Cómo se juega
+          </Link>
+          <Link href="/config/correcciones" className="flex items-center gap-3 px-3 text-sm no-underline" style={{ color: "var(--dim)" }}>
+            <span aria-hidden="true">📋</span> Historial
+          </Link>
+          <div className="px-3 text-sm" style={{ color: "var(--dim)" }}>
+            <BotonAyuda />
+          </div>
+          <div className="px-3 text-sm" style={{ color: "var(--dim)" }}>
+            <BotonNotificaciones />
+          </div>
+        </div>
 
         <button
           type="button"
           onClick={() => setConfirm(true)}
-          className="flex-1 py-2 text-center transition"
+          className="flex-1 py-2 text-center transition lg:mt-3 lg:flex lg:flex-none lg:items-center lg:gap-3 lg:rounded-xl lg:px-3 lg:py-3 lg:text-left lg:hover:bg-white/5"
           style={{ color: "var(--dim)" }}
         >
           <div className="flex justify-center">
@@ -114,7 +157,7 @@ id="onboarding-tabbar"
               <line x1="21" y1="12" x2="9" y2="12" />
             </svg>
           </div>
-          <div className="mt-1 text-[10px] font-medium">Salir</div>
+          <div className="mt-1 text-[10px] font-medium lg:mt-0 lg:text-sm">Salir</div>
         </button>
       </nav>
 

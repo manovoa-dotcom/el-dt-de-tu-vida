@@ -225,7 +225,6 @@ export default function RankingClient({
         <div className="mx-3 mt-3 flex justify-center">
           <Carta
             alias={dtDelAnio.alias}
-            realName={dtDelAnio.real_name}
             photoUrl={dtDelAnio.photo_url}
             puntos={dtDelAnio.total_points}
             posicion={1}
@@ -535,7 +534,6 @@ function FichaDT({
       <div className="mt-3 flex justify-center">
         <Carta
           alias={dt.alias}
-          realName={dt.real_name}
           photoUrl={dt.photo_url}
           puntos={dt.total_points}
           posicion={posicion}
@@ -699,7 +697,6 @@ function FichaJugador({
       <div className="mt-3 flex justify-center">
         <Carta
           alias={jugador.alias}
-          realName={jugador.real_name}
           photoUrl={jugador.photo_url}
           puntos={jugador.total_points}
           posicion={posicion}

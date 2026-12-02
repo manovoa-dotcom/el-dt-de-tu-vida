@@ -98,6 +98,12 @@ export default async function AppLayout({
 
   const hayPartidoJugado = !!algunPartidoJugado;
 
+  const { count: eleccionesAbiertas } = await supabase
+    .from("elections")
+    .select("id", { count: "exact", head: true })
+    .eq("group_id", membership.group_id)
+    .eq("status", "abierta");
+
     // Contar noticias no leídas y miembros pendientes (solo admin)
   const miembro = membership?.status === "activo" ? membership : null;
 
@@ -134,11 +140,10 @@ export default async function AppLayout({
 
   return (
     <div
-      className="min-h-screen"
+      className="min-h-screen pb-[calc(64px+env(safe-area-inset-bottom))] lg:ml-60 lg:pb-8"
       style={{
         background: "var(--g0)",
         color: "var(--tx)",
-        paddingBottom: "calc(64px + env(safe-area-inset-bottom))",
         backgroundImage:
           "radial-gradient(circle at 80% -10%, #1e6a47 0, transparent 45%)",
       }}
@@ -152,11 +157,12 @@ export default async function AppLayout({
         photoUrl={perfil?.photo_url ?? null}
       />
       <AppBadge count={noLeidas} />
-      {children}
+      <main className="mx-auto w-full max-w-[1600px] lg:px-8">{children}</main>
        <TabBar
         isAdmin={isAdmin}
         badgeInicio={noLeidas}
         badgeConfig={pendientesCount}
+        badgeElecciones={eleccionesAbiertas ?? 0}
       />
       <OnboardingLayer hayPartidoJugado={hayPartidoJugado} />
     </div>

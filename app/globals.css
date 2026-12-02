@@ -365,6 +365,44 @@ body {
   font-size: 6.5cqw;
 }
 
+.carta-dt-estadisticas-generales {
+  top: 55%;
+  display: grid;
+  gap: 0.7cqw;
+  color: #fff;
+  font-size: 6.8cqw;
+  line-height: 1;
+}
+
+.carta-dt-estadisticas-generales > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1cqw;
+  border-radius: 1.3cqw;
+  padding: 1.2cqw 1.5cqw;
+  background: rgba(7, 25, 15, 0.68);
+}
+
+.carta-dt-estadisticas-generales b {
+  flex: none;
+  color: var(--gold);
+  font-size: 8.5cqw;
+}
+
+.carta-dt-cotizacion-destacada {
+  padding-top: 1.5cqw;
+  padding-bottom: 1.5cqw;
+}
+
+.carta-dt-cotizacion-destacada > span {
+  font-size: 5.5cqw;
+}
+
+.carta-dt-cotizacion-destacada > b {
+  font-size: 12cqw;
+}
+
 .carta-dt-rol {
   display: inline-flex;
   align-items: center;

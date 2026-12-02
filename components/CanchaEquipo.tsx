@@ -9,12 +9,16 @@ export type JugadorCancha = {
   alias: string;
   photo_url: string | null;
   points: number;
+  valorMercado?: number;
   real_name?: string;
   items?: ItemCartaDT[];
   integranteEquipoIdeal?: boolean;
   illustrationUrl?: string | null;
   posicion?: number | null;
   estrellas?: number;
+  puntosTabla?: number;
+  posicionTabla?: number | null;
+  cantidadMedallasEquipoIdeal?: number;
 };
 
 type CartaSeleccionada = {
@@ -221,9 +225,12 @@ export default function CanchaEquipo({
                 <CartaDT
                   nombre={j.real_name ?? ""}
                   alias={j.alias}
-                  realName={j.real_name}
                   photoUrl={j.photo_url}
                   puntos={j.points}
+                  valorMercado={j.valorMercado}
+                  puntosTabla={j.puntosTabla}
+                  posicionTabla={j.posicionTabla}
+                  cantidadMedallasEquipoIdeal={j.cantidadMedallasEquipoIdeal}
                   posicion={1}
                   fecha={fecha ?? 0}
                   fechaTexto={fechaTexto ?? ""}
@@ -249,7 +256,6 @@ export default function CanchaEquipo({
               ) : (
                 <Carta
                   alias={j.alias}
-                  realName={j.real_name}
                   photoUrl={j.photo_url}
                   puntos={j.points}
                   posicion={j.posicion}
@@ -286,13 +292,16 @@ export default function CanchaEquipo({
               <CartaDT
                 nombre={suplente.real_name ?? ""}
                 alias={suplente.alias}
-                realName={suplente.real_name}
                 photoUrl={suplente.photo_url}
                 puntos={
                   suplentePuntosMitad
                     ? suplente.points / 2
                     : suplente.points
                 }
+                valorMercado={suplente.valorMercado}
+                puntosTabla={suplente.puntosTabla}
+                posicionTabla={suplente.posicionTabla}
+                cantidadMedallasEquipoIdeal={suplente.cantidadMedallasEquipoIdeal}
                 posicion={1}
                 fecha={fecha ?? 0}
                 fechaTexto={fechaTexto ?? ""}
@@ -331,7 +340,6 @@ export default function CanchaEquipo({
           ) : (
             <Carta
               alias={suplente.alias}
-              realName={suplente.real_name}
               photoUrl={suplente.photo_url}
               puntos={
                 suplentePuntosMitad ? suplente.points / 2 : suplente.points
@@ -417,7 +425,6 @@ function CartaDTModal({
         <CartaDT
           nombre={jugador.real_name ?? ""}
           alias={jugador.alias}
-          realName={jugador.real_name}
           photoUrl={jugador.photo_url}
           puntos={puntos}
           posicion={1}
@@ -428,6 +435,10 @@ function CartaDTModal({
           items={jugador.items}
           illustrationUrl={jugador.illustrationUrl}
           illustrationVariant="player"
+          valorMercado={jugador.valorMercado}
+          puntosTabla={jugador.puntosTabla}
+          posicionTabla={jugador.posicionTabla}
+          cantidadMedallasEquipoIdeal={jugador.cantidadMedallasEquipoIdeal}
           medallaEquipoIdeal={medallaEquipoIdeal}
           sinMedalla={sinMedalla}
         />

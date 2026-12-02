@@ -163,9 +163,9 @@ export default async function InicioPage() {
   const completo = proximo ? anotadosCount >= proximo.cupo : false;
 
   return (
-    <div>
+    <div className="lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-5">
       <NotificacionesPrompt memberId={membership.id} />
-      <header className="px-4 pb-2 pt-6">
+      <header className="px-4 pb-2 pt-6 lg:col-span-2 lg:px-0">
         <div className="flex items-start justify-between gap-3">
           <Link
             href="/perfil"
@@ -189,7 +189,7 @@ export default async function InicioPage() {
           </Link>
         </div>
          
-               <div className="mt-2 flex flex-wrap items-center gap-4">
+               <div className="mt-2 flex flex-wrap items-center gap-4 lg:hidden">
           <Link
             href="/como-se-juega"
             className="inline-flex items-center gap-1 text-xs no-underline"
@@ -218,7 +218,7 @@ export default async function InicioPage() {
 
       {proximo ? (
         <div
-          className="mx-3 mt-3 rounded-2xl p-4"
+          className="mx-3 mt-3 rounded-2xl p-4 lg:hidden"
           style={{
             background: "linear-gradient(160deg, #1b4f39, #11352a)",
             border: "1px solid var(--gold)",
@@ -278,7 +278,7 @@ export default async function InicioPage() {
          </div>
       ) : (
         <div
-          className="mx-3 mt-3 rounded-2xl p-5 text-center"
+          className="mx-3 mt-3 rounded-2xl p-5 text-center lg:hidden"
           style={{
             background: "var(--g1)",
             border: "1px dashed rgba(255,255,255,0.15)",
@@ -307,18 +307,56 @@ export default async function InicioPage() {
         </div>
       )}
 
-      <div className="bebas mt-6 px-4 text-2xl tracking-wider">
+      <section className="hidden lg:col-start-1 lg:row-start-2 lg:block lg:rounded-2xl lg:p-4" style={{ background: "linear-gradient(160deg, #1b4f39, #11352a)", border: "1px solid var(--gold)" }}>
+        {proximo ? (
+          <>
+            <div className="bebas text-xs tracking-widest" style={{ color: "var(--gold)" }}>PRÓXIMO PARTIDO · FECHA {proximo.number}</div>
+            <div className="bebas mt-1 text-3xl">
+              {DIAS_SEMANA[formatearFechaAR(proximo.kickoff_at).diaSemana]} {formatearFechaAR(proximo.kickoff_at).dia} {MESES_CORTOS[formatearFechaAR(proximo.kickoff_at).mes]} · {formatearHoraAR(proximo.kickoff_at)}
+            </div>
+            {proximo.place && <div className="mt-1 text-xs" style={{ color: "var(--dim)" }}>📍 {proximo.place}</div>}
+            <div className="my-3 h-2 rounded-full" style={{ background: "rgba(255,255,255,0.1)" }}>
+              <div className="h-full rounded-full" style={{ background: completo ? "var(--or)" : "var(--gold)", width: `${Math.min(100, (anotadosCount / proximo.cupo) * 100)}%` }} />
+            </div>
+            <div id="onboarding-btn-anotarse-desktop">
+              <BotonAnotarse matchId={proximo.id} miEstado={miEstado} cupo={proximo.cupo} anotadosCount={anotadosCount} bajaCerrada={bajaCerrada} completo={completo} />
+            </div>
+            {espera > 0 && <div className="mt-2 text-center text-[10px]" style={{ color: "var(--dim)" }}>Lista de espera: {espera}</div>}
+          </>
+        ) : (
+          <div className="py-6 text-center">
+            <p className="bebas text-xl">No hay partido programado</p>
+            <p className="mt-1 text-xs" style={{ color: "var(--dim)" }}>El próximo partido aparecerá acá.</p>
+          </div>
+        )}
+      </section>
+
+      <section className="hidden lg:col-start-1 lg:row-start-3 lg:block lg:rounded-2xl lg:p-4" style={{ background: "var(--g1)", border: "1px solid rgba(255,255,255,0.08)" }}>
+        <div className="flex items-center gap-3">
+          <span className="text-3xl" aria-hidden="true">🧠</span>
+          <div>
+            <h2 className="bebas text-xl tracking-wider">TRIVIA DE LA FECHA</h2>
+            <p className="text-xs" style={{ color: "var(--dim)" }}>Un desafío para el grupo</p>
+          </div>
+        </div>
+        <div className="mt-4 rounded-xl border border-dashed border-white/15 px-4 py-5 text-center text-sm" style={{ color: "var(--dim)" }}>
+          Próximamente: una pregunta para poner a prueba cuánto sabés del grupo.
+        </div>
+      </section>
+
+      <section className="mt-6 lg:col-start-2 lg:row-start-2 lg:row-span-2 lg:mt-0 lg:flex lg:min-h-0 lg:flex-col lg:rounded-2xl lg:border lg:border-white/10 lg:bg-[var(--g1)] lg:p-4">
+      <div className="bebas px-4 text-2xl tracking-wider lg:px-0">
         EL DT DE TU VIDA INFORMA
       </div>
-      <p className="px-4 text-xs" style={{ color: "var(--dim)" }}>
+      <p className="px-4 text-xs lg:px-0" style={{ color: "var(--dim)" }}>
         Novedades del grupo
       </p>
 
-      <NoticiaForm />
+      <div className="mt-3"><NoticiaForm /></div>
 
       {noticias.length > 0 ? (
         <div
-          className="mt-1 overflow-y-auto"
+          className="mt-2 overflow-y-auto lg:min-h-0 lg:flex-1"
           style={{
             maxHeight: "60vh",
             paddingRight: 4,
@@ -341,13 +379,14 @@ export default async function InicioPage() {
         </div>
       ) : (
         <div
-          className="mx-3 mt-3 rounded-2xl p-5 text-center text-sm"
+          className="mx-3 mt-3 rounded-2xl p-5 text-center text-sm lg:mx-0"
           style={{ background: "var(--g1)", color: "var(--dim)" }}
         >
           Todavía no hay novedades.
         </div>
       )}
-      <div className="h-8" />
+      </section>
+      <div className="h-8 lg:col-span-2" />
 
       <MarcarComoLeidas />
     </div>

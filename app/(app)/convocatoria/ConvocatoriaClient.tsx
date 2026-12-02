@@ -3,8 +3,10 @@
 import { useState, useEffect, useTransition, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Avatar from "@/components/Avatar";
+import CanchaEquipo, { type JugadorCancha } from "@/components/CanchaEquipo";
 import NombreMiembro from "@/components/NombreMiembro";
 import { formatMemberDisplayName } from "@/lib/member-display-name";
+import { getPlayerAvatarUrl } from "@/lib/player-avatars";
 import type { Fila, MiPick } from "./page";
 import {
   anotarse,
@@ -19,6 +21,7 @@ import { guardarEquipo } from "./equipo-actions";
 
 type Props = {
   matchId: string;
+  fecha: number;
   cupo: number;
   anotadosCount: number;
   convocados: Fila[];
@@ -37,6 +40,7 @@ type EstadoGuardado = "idle" | "guardando" | "guardado" | "error";
 
 export default function ConvocatoriaClient({
   matchId,
+  fecha,
   cupo,
   anotadosCount,
   convocados,
@@ -124,6 +128,30 @@ export default function ConvocatoriaClient({
   }, [picks]);
 
   const titularesSet = new Set(titulares);
+  const jugadorCanchaPorId = useMemo(() => {
+    const jugadores = new Map<string, JugadorCancha>();
+    for (const jugador of jugables) {
+      jugadores.set(jugador.member_id, {
+        member_id: jugador.member_id,
+        alias: jugador.alias,
+        real_name: jugador.real_name ?? undefined,
+        photo_url: jugador.photo_url,
+        points: 0,
+        valorMercado: jugador.valor,
+        puntosTabla: jugador.puntos_tabla,
+        posicionTabla: jugador.posicion_tabla,
+        cantidadMedallasEquipoIdeal: jugador.medallas_equipo_ideal,
+        illustrationUrl: getPlayerAvatarUrl(jugador.alias),
+      });
+    }
+    return jugadores;
+  }, [jugables]);
+  const jugadoresCancha = titulares
+    .map((id) => jugadorCanchaPorId.get(id))
+    .filter((jugador): jugador is JugadorCancha => jugador !== undefined);
+  const suplenteCancha = suplente
+    ? jugadorCanchaPorId.get(suplente) ?? null
+    : null;
 
   const total = useMemo(() => {
     return Array.from(picks.keys()).reduce(
@@ -137,6 +165,10 @@ export default function ConvocatoriaClient({
   const equipoCompleto =
     equipoArmado && (presupuesto === null || total <= presupuesto);
   const titularesFaltantes = Math.max(0, titularesEsperados - titulares.length);
+  const porcentajePresupuesto =
+    presupuesto !== null && presupuesto > 0
+      ? Math.min(100, Math.max(0, (total / presupuesto) * 100))
+      : null;
 
   const hayCambios = useMemo(() => {
     if (picks.size !== picksGuardados.size) return true;
@@ -507,9 +539,72 @@ export default function ConvocatoriaClient({
         </div>
       )}
 
-      {/* Card del partido */}
+      {/* Aviso: el borrador se guarda aunque el equipo esté incompleto */}
+      {!equipoArmado && !equiposBloqueados && (
+        <div
+          className="mx-3 mt-3 rounded-2xl p-4"
+          style={{
+            background: "rgba(242,182,50,0.15)",
+            border: "1px solid rgba(242,182,50,0.5)",
+          }}
+        >
+          <div className="flex items-center gap-3">
+            <span className="text-2xl">💾</span>
+            <div className="min-w-0 flex-1">
+              <div
+                className="bebas text-base tracking-wider"
+                style={{ color: "var(--gold)" }}
+              >
+                BORRADOR DEL EQUIPO
+              </div>
+              <p className="mt-1 text-xs" style={{ color: "var(--tx)" }}>
+                Tus selecciones se guardan automáticamente. Para completar el
+                equipo necesitás {titularesEsperados} titulares y 1 suplente.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+
+      {/* Aviso: te pasaste del presupuesto */}
+      {presupuesto !== null && total > presupuesto && !equiposBloqueados && (
+        <div
+          className="mx-3 mt-3 rounded-2xl p-4"
+          style={{
+            background: "rgba(226,59,77,0.2)",
+            border: "2px solid var(--red)",
+            animation: "highlightPulse 1.8s ease-in-out infinite",
+          }}
+        >
+          <div className="flex items-center gap-3">
+            <span className="text-3xl">🚨</span>
+            <div className="min-w-0 flex-1">
+              <div
+                className="bebas text-lg tracking-wider"
+                style={{ color: "var(--red)" }}
+              >
+                TE PASASTE DEL PRESUPUESTO
+              </div>
+              <p className="mt-1 text-xs font-bold" style={{ color: "var(--tx)" }}>
+                Gastaste <b>{total}</b> pero el máximo es <b>{presupuesto}</b>.
+                Sacá <b>{total - presupuesto}</b> de valor para poder guardar.
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+
+
+
+      {/* Barra MI EQUIPO */}
+            
+      <div className="lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)] lg:items-start lg:gap-6 lg:px-3">
+      {/* Card del partido: en escritorio queda en la columna de Convocados */}
       <div
-        className="mx-3 mt-3 rounded-2xl p-4"
+        className="mx-3 mt-3 rounded-2xl p-4 lg:col-start-1 lg:row-start-1 lg:mx-0 lg:mt-0"
         style={{ background: "var(--g1)", border: "1px solid rgba(255,255,255,0.06)" }}
       >
         {lugar && (
@@ -576,148 +671,18 @@ export default function ConvocatoriaClient({
           </button>
         )}
       </div>
-
-      {/* Aviso: el borrador se guarda aunque el equipo esté incompleto */}
-      {!equipoArmado && !equiposBloqueados && (
-        <div
-          className="mx-3 mt-3 rounded-2xl p-4"
-          style={{
-            background: "rgba(242,182,50,0.15)",
-            border: "1px solid rgba(242,182,50,0.5)",
-          }}
-        >
-          <div className="flex items-center gap-3">
-            <span className="text-2xl">💾</span>
-            <div className="min-w-0 flex-1">
-              <div
-                className="bebas text-base tracking-wider"
-                style={{ color: "var(--gold)" }}
-              >
-                BORRADOR DEL EQUIPO
-              </div>
-              <p className="mt-1 text-xs" style={{ color: "var(--tx)" }}>
-                Tus selecciones se guardan automáticamente. Para completar el
-                equipo necesitás {titularesEsperados} titulares y 1 suplente.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
-
-
-      {/* Aviso: te pasaste del presupuesto */}
-      {presupuesto !== null && total > presupuesto && !equiposBloqueados && (
-        <div
-          className="mx-3 mt-3 rounded-2xl p-4"
-          style={{
-            background: "rgba(226,59,77,0.2)",
-            border: "2px solid var(--red)",
-            animation: "highlightPulse 1.8s ease-in-out infinite",
-          }}
-        >
-          <div className="flex items-center gap-3">
-            <span className="text-3xl">🚨</span>
-            <div className="min-w-0 flex-1">
-              <div
-                className="bebas text-lg tracking-wider"
-                style={{ color: "var(--red)" }}
-              >
-                TE PASASTE DEL PRESUPUESTO
-              </div>
-              <p className="mt-1 text-xs font-bold" style={{ color: "var(--tx)" }}>
-                Gastaste <b>{total}</b> pero el máximo es <b>{presupuesto}</b>.
-                Sacá <b>{total - presupuesto}</b> de valor para poder guardar.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
-
-
-
-
-      {/* Barra MI EQUIPO */}
-            
-      <div
-        id="onboarding-mi-equipo"
-        className="sticky top-0 z-30 mx-3 mt-3 rounded-2xl px-4 py-3"
-        style={{
-          background: "rgba(17,53,42,0.96)",
-          border: `1px solid ${
-            estadoGuardado === "guardado"
-              ? "rgba(242,182,50,0.6)"
-              : estadoGuardado === "error"
-              ? "rgba(226,59,77,0.5)"
-              : "rgba(255,255,255,0.08)"
-          }`,
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
-          transition: "border-color 0.3s",
-        }}
-      >
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="bebas text-base tracking-wider">
-              MI EQUIPO
-            </div>
-            <div className="text-[11px]" style={{ color: "var(--dim)" }}>
-              T {titulares.length}/{titularesEsperados} · S {suplente ? 1 : 0}/1 ·{" "}
-                           {presupuesto === null ? (
-                <span style={{ color: "var(--gold)" }}>∞</span>
-              ) : (
-                <span
-                  className="rounded-full px-2 py-0.5"
-                  style={{
-                    background:
-                      total > presupuesto
-                        ? "rgba(226,59,77,0.25)"
-                        : "rgba(242,182,50,0.15)",
-                    color: total > presupuesto ? "var(--red)" : "var(--gold)",
-                    fontWeight: 700,
-                  }}
-                >
-                  {total > presupuesto && "⚠ "}
-                  {total}/{presupuesto}
-                </span>
-              )}
-            </div>
-          </div>
-          {textoEstado && (
-            <div
-              className="flex-none rounded-xl px-3 py-2 text-xs font-bold transition"
-              style={{
-                background:
-                  estadoGuardado === "guardado"
-                    ? "rgba(242,182,50,0.2)"
-                    : estadoGuardado === "error"
-                    ? "rgba(226,59,77,0.2)"
-                    : "rgba(255,255,255,0.05)",
-                color:
-                  estadoGuardado === "guardado"
-                    ? "var(--gold)"
-                    : estadoGuardado === "error"
-                    ? "var(--red)"
-                    : "var(--dim)",
-              }}
-            >
-              {textoEstado}
-            </div>
-          )}
-        </div>
-      </div>
-
       {/* Lista de convocados (jugables) */}
+      <section className="mt-4 lg:col-start-1 lg:row-start-2 lg:mt-0">
       <div
         id="onboarding-convocados"
-        className="bebas mt-4 px-4 text-xl tracking-wider"
+        className="bebas px-4 text-3xl tracking-wider lg:px-0"
       >
         CONVOCADOS ({jugables.length})
       </div>
-      <p className="px-4 text-[11px]" style={{ color: "var(--dim)" }}>
+      <p className="px-4 text-[11px] lg:px-0" style={{ color: "var(--dim)" }}>
         Si un jugador faltó, conserva su última cotización.
       </p>
-      <div className="mt-1">
+      <div className="mt-1 overflow-hidden rounded-2xl lg:border lg:border-white/10 lg:bg-white/[0.02]">
         {jugables.map((c) => (
           <FilaConvocado
             key={c.member_id}
@@ -735,10 +700,11 @@ export default function ConvocatoriaClient({
           </p>
         )}
       </div>
+      </section>
 
       {/* Lista de espera */}
       {enEspera.length > 0 && (
-        <>
+        <section className="mt-5 lg:col-start-1 lg:row-start-3">
           <div className="bebas mt-5 px-4 text-xl tracking-wider">
             EN ESPERA ({enEspera.length})
           </div>
@@ -781,12 +747,89 @@ export default function ConvocatoriaClient({
               </button>
             </div>
           )}
-        </>
+        </section>
       )}
 
+      <div className="mx-3 mt-5 min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:mx-0 lg:mt-0">
+      <section id="onboarding-mi-equipo" className="min-w-0 rounded-2xl p-4" style={{ background: "var(--g1)", border: "1px solid rgba(255,255,255,0.08)" }}>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h2 className="bebas text-3xl tracking-wider">MI EQUIPO</h2>
+          <span
+            className="rounded-full px-2.5 py-1 text-[10px] font-bold"
+            style={{
+              background: equipoCompleto
+                ? "rgba(0,190,104,0.16)"
+                : estadoGuardado === "error" || (presupuesto !== null && total > presupuesto)
+                ? "rgba(226,59,77,0.16)"
+                : "rgba(255,255,255,0.08)",
+              color: estadoGuardado === "error" || (presupuesto !== null && total > presupuesto)
+                ? "var(--red)"
+                : equipoCompleto
+                ? "#16d982"
+                : "var(--dim)",
+            }}
+          >
+            {estadoGuardado === "error" ? textoEstado : equipoCompleto ? "Casi completo" : textoEstado || "Incompleto"}
+          </span>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          <div className="rounded-lg px-2 py-3 text-center" style={{ background: "rgba(29,87,68,0.72)" }}>
+            <div className="bebas text-2xl leading-none" style={{ color: "var(--gold)" }}>
+              {titulares.length}/{titularesEsperados}
+            </div>
+            <div className="mt-1 text-[11px]" style={{ color: "var(--tx)" }}>Titulares</div>
+          </div>
+          <div className="rounded-lg px-2 py-3 text-center" style={{ background: "rgba(29,87,68,0.72)" }}>
+            <div className="bebas text-2xl leading-none" style={{ color: "var(--gold)" }}>
+              {suplente ? 1 : 0}/1
+            </div>
+            <div className="mt-1 text-[11px]" style={{ color: "var(--tx)" }}>Suplentes</div>
+          </div>
+          <div className="rounded-lg px-2 py-3 text-center" style={{ background: "rgba(29,87,68,0.72)" }}>
+            <div className="bebas text-2xl leading-none" style={{ color: "var(--gold)" }}>
+              {presupuesto === null ? "∞" : total}
+            </div>
+            <div className="mt-1 text-[11px]" style={{ color: "var(--tx)" }}>Presupuesto</div>
+            {presupuesto !== null && (
+              <div className="mt-0.5 text-[10px]" style={{ color: "var(--dim)" }}>de {presupuesto}</div>
+            )}
+          </div>
+        </div>
+        {porcentajePresupuesto !== null && (
+          <div className="mt-3">
+            <div className="mb-1 flex items-center justify-between gap-2 text-[11px]">
+              <span style={{ color: "var(--tx)" }}>Presupuesto utilizado</span>
+              <span style={{ color: "var(--gold)" }}>
+                {porcentajePresupuesto.toLocaleString("es-AR", { maximumFractionDigits: 1 })} %
+              </span>
+            </div>
+            <div className="h-1.5 overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,0.14)" }}>
+              <div className="h-full rounded-full transition-all" style={{ width: `${porcentajePresupuesto}%`, background: "var(--gold)" }} />
+            </div>
+          </div>
+        )}
+        <div className="mt-6 border-t border-white/10 pt-5">
+          <CanchaEquipo
+            titulares={jugadoresCancha}
+            suplente={suplenteCancha}
+            cartasEquipoDT
+            maxWidth={460}
+            fecha={fecha}
+          />
+          {jugadoresCancha.length === 0 && !suplenteCancha && (
+            <p className="mt-3 text-center text-xs" style={{ color: "var(--dim)" }}>
+              Elegí titulares y un suplente en “Mi equipo” para ver sus cartas acá.
+            </p>
+          )}
+        </div>
+      </section>
+      </div>
+      </div>
+
       {/* Usuarios con cuenta, que el admin puede anotar */}
+      <div className="mt-5 lg:grid lg:grid-cols-2 lg:gap-5">
       {mostrarUsuarios && (
-        <>
+        <div className="min-w-0">
           <button
             type="button"
             onClick={() => setVerUsuarios((v) => !v)}
@@ -880,12 +923,12 @@ export default function ConvocatoriaClient({
               )}
             </div>
           )}
-        </>
+        </div>
       )}
 
       {/* Invitados */}
       {mostrarInvitados && (
-        <>
+        <div className="min-w-0">
           <button
             type="button"
             onClick={() => setVerInvitados((v) => !v)}
@@ -1041,8 +1084,9 @@ export default function ConvocatoriaClient({
               )}
             </div>
           )}
-        </>
+        </div>
       )}
+      </div>
 
     </div>
   );
@@ -1065,7 +1109,7 @@ function FilaConvocado({
 }) {
   return (
     <div
-      className="flex items-center gap-3 px-4 py-2"
+      className="flex items-center gap-3 px-4 py-2 transition-colors hover:bg-white/[0.035] lg:gap-4 lg:px-5 lg:py-3"
       style={{
         borderBottom: "1px solid rgba(255,255,255,0.06)",
         background: c.is_me
@@ -1091,8 +1135,13 @@ function FilaConvocado({
             </span>
           )}
         </div>
-         <div className="text-[11px]" style={{ color: "var(--gold)" }}>
-          Valor de mercado: <b>{c.valor}</b>
+        <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px]" style={{ color: "var(--dim)" }}>
+          <span>Puntos tabla general: <b style={{ color: "var(--tx)" }}>{c.puntos_tabla}</b></span>
+          <span>Posición: <b style={{ color: "var(--tx)" }}>{c.posicion_tabla ? `#${c.posicion_tabla}` : "—"}</b></span>
+          <span>Equipo ideal: <b style={{ color: "var(--gold)" }}>{c.medallas_equipo_ideal}</b></span>
+        </div>
+        <div className="mt-0.5 text-[11px]" style={{ color: "var(--gold)" }}>
+          Cotización: <b>{c.valor}</b>
         </div>
       </div>
       <button

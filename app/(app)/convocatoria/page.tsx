@@ -16,6 +16,9 @@ export type Fila = {
   attendance_status: string | null;
   waitlist_order: number | null;
   racha_ausencias: number;
+  puntos_tabla: number;
+  posicion_tabla: number | null;
+  medallas_equipo_ideal: number;
 };
 
 export type MiPick = { member_id: string; slot: "titular" | "suplente" };
@@ -133,13 +136,71 @@ export default async function ConvocatoriaPage() {
   // Traer todos los partidos anteriores de la temporada (jugados o cerrados)
   const { data: partidosAnteriores } = await supabase
     .from("matches")
-    .select("id, number")
+    .select("id, number, cupo")
     .eq("season_id", partido.season_id)
     .lt("number", partido.number)
     .in("status", ["jugada", "cerrada"])
     .order("number", { ascending: false });
 
   const partidosIds = (partidosAnteriores ?? []).map((p) => p.id);
+
+  const [{ data: itemsTabla }, { data: puntosPorFecha }, { data: itemsGanados }, { data: tarjetasRaw }, { data: miembrosTabla }] = await Promise.all([
+    supabase.from("items").select("id, points").eq("group_id", membership.group_id),
+    partidosIds.length > 0
+      ? supabase.from("player_scores").select("member_id, match_id, points").in("match_id", partidosIds)
+      : Promise.resolve({ data: [] as { member_id: string; match_id: string; points: number }[] }),
+    partidosIds.length > 0
+      ? supabase.from("match_item_wins").select("member_id, item_id").in("match_id", partidosIds)
+      : Promise.resolve({ data: [] as { member_id: string; item_id: string }[] }),
+    partidosIds.length > 0
+      ? supabase.from("cards").select("member_id, annulled").in("match_id", partidosIds)
+      : Promise.resolve({ data: [] as { member_id: string; annulled: boolean }[] }),
+    supabase.from("group_members").select("id, display_name").eq("group_id", membership.group_id).in("status", ["activo", "invitado", "suspendido"]),
+  ]);
+
+  const puntosItemPorId = new Map((itemsTabla ?? []).map((item) => [item.id, item.points]));
+  const puntosTablaPorMiembro = new Map<string, number>();
+  for (const item of itemsGanados ?? []) {
+    puntosTablaPorMiembro.set(
+      item.member_id,
+      (puntosTablaPorMiembro.get(item.member_id) ?? 0) + (puntosItemPorId.get(item.item_id) ?? 0)
+    );
+  }
+
+  const tarjetasPorMiembro = new Map<string, number>();
+  for (const tarjeta of tarjetasRaw ?? []) {
+    if (!tarjeta.annulled) {
+      tarjetasPorMiembro.set(tarjeta.member_id, (tarjetasPorMiembro.get(tarjeta.member_id) ?? 0) + 1);
+    }
+  }
+
+  const puntosDeFecha = new Map<string, { member_id: string; points: number }[]>();
+  for (const score of puntosPorFecha ?? []) {
+    const lista = puntosDeFecha.get(score.match_id) ?? [];
+    lista.push({ member_id: score.member_id, points: score.points });
+    puntosDeFecha.set(score.match_id, lista);
+  }
+  const medallasPorMiembro = new Map<string, number>();
+  const cupoPorPartido = new Map((partidosAnteriores ?? []).map((p) => [p.id, p.cupo]));
+  for (const [matchId, scores] of puntosDeFecha) {
+    const limite = Math.floor((cupoPorPartido.get(matchId) ?? 10) / 2);
+    for (const jugador of [...scores].sort((a, b) => b.points - a.points).slice(0, limite)) {
+      if (jugador.points > 0) {
+        medallasPorMiembro.set(jugador.member_id, (medallasPorMiembro.get(jugador.member_id) ?? 0) + 1);
+      }
+    }
+  }
+
+  const posicionesTabla = new Map(
+    [...(miembrosTabla ?? [])]
+      .sort((a, b) => {
+        const puntos = (puntosTablaPorMiembro.get(b.id) ?? 0) - (puntosTablaPorMiembro.get(a.id) ?? 0);
+        if (puntos !== 0) return puntos;
+        const tarjetas = (tarjetasPorMiembro.get(a.id) ?? 0) - (tarjetasPorMiembro.get(b.id) ?? 0);
+        return tarjetas || a.display_name.localeCompare(b.display_name);
+      })
+      .map((miembro, index) => [miembro.id, index + 1])
+  );
 
   let asistenciasHistorico: { match_id: string; member_id: string; status: string }[] = [];
   if (partidosIds.length > 0) {
@@ -206,6 +267,9 @@ export default async function ConvocatoriaPage() {
       attendance_status: asist?.status ?? null,
       waitlist_order: asist?.waitlist_order ?? null,
       racha_ausencias: m.status === "invitado" ? 0 : calcularRacha(m.id),
+      puntos_tabla: puntosTablaPorMiembro.get(m.id) ?? 0,
+      posicion_tabla: posicionesTabla.get(m.id) ?? null,
+      medallas_equipo_ideal: medallasPorMiembro.get(m.id) ?? 0,
 
     };
 
@@ -269,6 +333,7 @@ export default async function ConvocatoriaPage() {
 
             <ConvocatoriaClient
         matchId={partido.id}
+        fecha={partido.number}
         cupo={partido.cupo}
         anotadosCount={anotadosCount}
         convocados={convocados}
