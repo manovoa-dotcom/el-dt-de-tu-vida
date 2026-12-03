@@ -59,9 +59,9 @@ export default function ResultadosClient({
   ).padStart(2, "0")}/${fechaInfo.anio}`;
 
   return (
-    <div>
+    <div className="flex flex-col lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-6">
       {/* Selector de fecha */}
-      <div className="relative mx-3 mt-3">
+      <div className="relative order-first mx-3 mt-3 lg:col-span-2">
         <button
           type="button"
           onClick={() => setVerSelector((v) => !v)}
@@ -138,9 +138,10 @@ export default function ResultadosClient({
         )}
       </div>
 
-      {/* Podio DT de la fecha */}
-      {podio.length > 0 && (
-        <>
+      <div className="contents lg:col-start-1 lg:block">
+        {/* Podio DT de la fecha */}
+        {podio.length > 0 && (
+          <div className="order-2">
           <div className="bebas mt-6 px-4 text-xl tracking-wider">
             🏆 DT DE LA FECHA
           </div>
@@ -172,13 +173,13 @@ export default function ResultadosClient({
               Tocá una carta para ver el equipo armado
             </span>
           </p>
-        </>
-      )}
+          </div>
+        )}
 
       {dtSeleccionado && (
         <section
           aria-labelledby="equipo-dt-titulo"
-          className="mx-1 mt-4 rounded-2xl p-4"
+          className="order-3 mx-1 mt-4 rounded-2xl p-4"
           style={{
             background: "var(--g1)",
             border: "1px solid rgba(255,255,255,0.12)",
@@ -246,9 +247,28 @@ export default function ResultadosClient({
         </section>
       )}
 
+      {/* Tabla de los DT de la fecha */}
+      <div className="order-5">
+        <div className="bebas mt-4 px-4 text-xl tracking-wider">
+          TABLA DE LOS DT DE LA FECHA ({dts.length})
+        </div>
+        <div className="mt-1">
+          {dts.map((dt, index) => {
+            const posicion = index === 0 ? 1 : index === 1 ? 2 : index === 2 ? 3 : null;
+            return <FilaDT key={dt.member_id} dt={dt} posicion={posicion} />;
+          })}
+          {dts.length === 0 && (
+            <p className="px-4 py-3 text-xs" style={{ color: "var(--dim)" }}>
+              No hay puntajes de DT registrados esta fecha.
+            </p>
+          )}
+        </div>
+      </div>
+      </div>
+      <div className="contents lg:col-start-2 lg:block">
       {/* Cancha con el Equipo Ideal */}
       {equipoIdeal.length > 0 && (
-        <>
+        <div className="order-4">
           <div className="bebas mt-6 px-4 text-xl tracking-wider">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -279,35 +299,12 @@ export default function ResultadosClient({
               fechaTexto={fechaTexto}
             />
           </div>
-        </>
+        </div>
       )}
-
-      {/* Todos los DT */}
-      <div className="bebas mt-6 px-4 text-xl tracking-wider">
-        DTS ({dts.length})
-      </div>
-      <div className="mt-1">
-        {dts.map((dt, index) => {
-          const posicion =
-            index === 0 ? 1 : index === 1 ? 2 : index === 2 ? 3 : null;
-          return (
-            <FilaDT
-              key={dt.member_id}
-              dt={dt}
-              posicion={posicion}
-            />
-          );
-        })}
-        {dts.length === 0 && (
-          <p className="px-4 py-3 text-xs" style={{ color: "var(--dim)" }}>
-            No hay puntajes de DT registrados esta fecha.
-          </p>
-        )}
-      </div>
-
       {/* Todos los jugadores */}
+      <div className="order-6">
       <div className="bebas mt-6 px-4 text-xl tracking-wider">
-        JUGADORES ({jugadores.length})
+        TABLA DE TODOS LOS JUGADORES DE LA FECHA ({jugadores.length})
       </div>
       <div className="mt-1">
         {jugadores.map((j) => (
@@ -323,6 +320,9 @@ export default function ResultadosClient({
           </p>
         )}
       </div>
+      </div>
+      </div>
+
     </div>
   );
 }

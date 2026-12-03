@@ -11,6 +11,7 @@ import BotonAnotarse from "./BotonAnotarse";
 import NoticiaForm from "./NoticiaForm";
 import NoticiaCard from "./NoticiaCard";
 import MarcarComoLeidas from "./MarcarComoLeidas";
+import { obtenerCartaMaestro } from "@/lib/cartas-maestros";
 import {
   formatearFechaAR,
   formatearHoraAR,
@@ -28,6 +29,13 @@ export default async function InicioPage() {
   const membership = await getCurrentGroupMembership(supabase, user.id, ["activo", "pendiente"]);
 
   if (!membership || !membership.group) return null;
+
+  const { data: cartaEstado } = await supabase
+    .from("maestro_card_rotation_state")
+    .select("current_card_id")
+    .eq("id", 1)
+    .maybeSingle();
+  const cartaMaestro = obtenerCartaMaestro(cartaEstado?.current_card_id);
 
   const grupo = membership.group as unknown as {
     id: string;
@@ -264,6 +272,7 @@ export default async function InicioPage() {
               anotadosCount={anotadosCount}
               bajaCerrada={bajaCerrada}
               completo={completo}
+              cartaMaestro={cartaMaestro}
             />
           </div>
           {espera > 0 && (
@@ -318,7 +327,7 @@ export default async function InicioPage() {
               <div className="h-full rounded-full" style={{ background: completo ? "var(--or)" : "var(--gold)", width: `${Math.min(100, (anotadosCount / proximo.cupo) * 100)}%` }} />
             </div>
             <div id="onboarding-btn-anotarse-desktop">
-              <BotonAnotarse matchId={proximo.id} miEstado={miEstado} cupo={proximo.cupo} anotadosCount={anotadosCount} bajaCerrada={bajaCerrada} completo={completo} />
+              <BotonAnotarse matchId={proximo.id} miEstado={miEstado} cupo={proximo.cupo} anotadosCount={anotadosCount} bajaCerrada={bajaCerrada} completo={completo} cartaMaestro={cartaMaestro} />
             </div>
             {espera > 0 && <div className="mt-2 text-center text-[10px]" style={{ color: "var(--dim)" }}>Lista de espera: {espera}</div>}
           </>

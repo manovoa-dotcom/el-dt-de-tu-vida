@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import type { CartaMaestro } from "@/lib/cartas-maestros";
 import {
   anotarse,
   darseDeBaja,
@@ -16,6 +17,7 @@ type Props = {
   anotadosCount: number;
   bajaCerrada: boolean;
   completo: boolean;
+  cartaMaestro: CartaMaestro;
 };
 
 export default function BotonAnotarse({
@@ -25,6 +27,7 @@ export default function BotonAnotarse({
   anotadosCount,
   bajaCerrada,
   completo,
+  cartaMaestro,
 }: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -102,15 +105,15 @@ export default function BotonAnotarse({
 
       <section className="mt-5 border-t border-white/10 pt-4 text-center">
         <h2 className="bebas text-xl tracking-wider" style={{ color: "var(--gold)" }}>
-          APRENDIENDO DE LOS MAESTROS
+          APRENDIENDO DE NUESTROS MAESTROS
         </h2>
-        <CartaColeccionableBasile />
+        <CartaColeccionable carta={cartaMaestro} />
       </section>
     </>
   );
 }
 
-function CartaColeccionableBasile() {
+function CartaColeccionable({ carta }: { carta: CartaMaestro }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   return (
@@ -119,11 +122,11 @@ function CartaColeccionableBasile() {
         type="button"
         onClick={() => dialogRef.current?.showModal()}
         className="mx-auto mt-3 block aspect-[2/3] w-full max-w-[160px] overflow-hidden rounded-xl border-0 bg-transparent p-0 shadow-lg"
-        aria-label="Ampliar carta de Alfio Coco Basile"
+        aria-label={`Ampliar carta de ${carta.nombre}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/cards/dt-argentinos/Basile.png"
+          src={carta.imagen}
           alt=""
           className="h-full w-full object-contain"
         />
@@ -132,7 +135,7 @@ function CartaColeccionableBasile() {
       <dialog
         ref={dialogRef}
         className="carta-dt-modal"
-        aria-label="Carta ampliada de Alfio Coco Basile"
+        aria-label={`Carta ampliada de ${carta.nombre}`}
         onClick={(event) => {
           if (event.target === event.currentTarget) dialogRef.current?.close();
         }}
@@ -149,13 +152,13 @@ function CartaColeccionableBasile() {
           </button>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/cards/dt-argentinos/Basile.png"
-            alt="Carta coleccionable de Alfio Coco Basile"
+            src={carta.imagen}
+            alt={`Carta coleccionable de ${carta.nombre}`}
             className="block w-full rounded-xl"
           />
           <a
-            href="/cards/dt-argentinos/Basile.pdf"
-            download="Basile.pdf"
+            href={carta.pdf}
+            download={`${carta.id}.pdf`}
             className="mt-3 flex w-full justify-center rounded-lg px-4 py-3 text-sm font-bold no-underline"
             style={{ background: "var(--gold)", color: "var(--g0)" }}
           >

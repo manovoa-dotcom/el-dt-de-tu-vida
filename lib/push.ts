@@ -1,4 +1,5 @@
 import webpush from "web-push";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "./supabase/server";
 
 // ⚠️ Valores hardcodeados para evitar problemas con la carga de env vars en Vercel
@@ -35,7 +36,20 @@ export async function enviarNotificacion(
     return;
   }
 
-    const supabase = await createClient();
+  const supabase = await createClient();
+  await enviarNotificacionConCliente(supabase, userIds, payload);
+}
+
+export async function enviarNotificacionConCliente(
+  supabase: SupabaseClient,
+  userIds: string[],
+  payload: PushPayload
+) {
+  if (process.env.NODE_ENV !== "production") return;
+  webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+
+  if (userIds.length === 0) return;
+
   const { data: subs, error: errSubs } = await supabase.rpc(
     "get_push_subs_for_users",
     { p_user_ids: userIds }
@@ -53,7 +67,7 @@ export async function enviarNotificacion(
     return;
   }
 
-      const subsTyped = subs as { endpoint: string; keys: unknown }[];
+  const subsTyped = subs as { endpoint: string; keys: unknown }[];
 
   const promesas = subsTyped.map(
     (sub: { endpoint: string; keys: unknown }, idx: number) =>
