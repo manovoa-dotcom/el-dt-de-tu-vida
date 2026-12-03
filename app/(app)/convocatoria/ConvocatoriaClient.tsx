@@ -686,11 +686,17 @@ export default function ConvocatoriaClient({
             </div>
             <div className="rounded-lg px-2 py-3 text-center" style={{ background: "rgba(29,87,68,0.72)" }}>
               <div className="bebas text-2xl leading-none" style={{ color: "var(--gold)" }}>
-                {presupuesto === null ? "∞" : total}
+                {presupuesto === null
+                  ? "∞"
+                  : `$${Math.max(0, presupuesto - total).toLocaleString("es-AR")}`}
               </div>
-              <div className="mt-1 text-[11px]" style={{ color: "var(--tx)" }}>Presupuesto</div>
+              <div className="mt-1 text-[11px]" style={{ color: "var(--tx)" }}>
+                {presupuesto === null ? "Presupuesto" : "Disponibles"}
+              </div>
               {presupuesto !== null && (
-                <div className="mt-0.5 text-[10px]" style={{ color: "var(--dim)" }}>de {presupuesto}</div>
+                <div className="mt-0.5 whitespace-nowrap text-[12px] font-semibold leading-tight" style={{ color: "var(--tx)" }}>
+                  ${total.toLocaleString("es-AR")} de ${presupuesto.toLocaleString("es-AR")}
+                </div>
               )}
             </div>
           </div>
