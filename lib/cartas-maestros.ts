@@ -12,6 +12,24 @@ export const CARTAS_MAESTROS: CartaMaestro[] = [
     imagen: "/cards/dt-argentinos/Basile.png",
     pdf: "/cards/dt-argentinos/Basile.pdf",
   },
+  {
+    id: "lombardi",
+    nombre: "Ricardo Caruso Lombardi",
+    imagen: "/cards/dt-argentinos/Lombardi.png",
+    pdf: "/cards/dt-argentinos/Lombardi.pdf",
+  },
+  {
+    id: "menotti",
+    nombre: "César Luis Menotti",
+    imagen: "/cards/dt-argentinos/menotti.png",
+    pdf: "/cards/dt-argentinos/menotti.pdf",
+  },
+  {
+    id: "veira",
+    nombre: "Bambino Veira",
+    imagen: "/cards/dt-argentinos/veira.png",
+    pdf: "/cards/dt-argentinos/Veira.pdf",
+  },
 ];
 
 export function obtenerCartaMaestro(id: string | null | undefined) {
