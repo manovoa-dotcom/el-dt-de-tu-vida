@@ -132,7 +132,6 @@ export default function CanchaEquipo({
   fecha,
   fechaTexto,
 }: Props) {
-  const [esMovil, setEsMovil] = useState(false);
   const [cartaSeleccionada, setCartaSeleccionada] =
     useState<CartaSeleccionada | null>(null);
   const n = titulares.length;
@@ -141,14 +140,6 @@ export default function CanchaEquipo({
     usaCartaDT && n === 5
       ? POSICIONES_CARTAS_5
       : POSICIONES[n] ?? generarPosiciones(n);
-
-  useEffect(() => {
-    const consulta = window.matchMedia("(max-width: 767px)");
-    const actualizar = () => setEsMovil(consulta.matches);
-    actualizar();
-    consulta.addEventListener("change", actualizar);
-    return () => consulta.removeEventListener("change", actualizar);
-  }, []);
 
   return (
     <div style={{ maxWidth, margin: "0 auto" }}>
@@ -241,16 +232,13 @@ export default function CanchaEquipo({
                   sinMedalla={sinMedalla}
                   illustrationUrl={j.illustrationUrl}
                   illustrationVariant="player"
-                  onClick={
-                    esMovil
-                      ? () =>
-                          setCartaSeleccionada({
-                            jugador: j,
-                            puntos: j.points,
-                            medallaEquipoIdeal,
-                            sinMedalla,
-                          })
-                      : undefined
+                  onClick={() =>
+                    setCartaSeleccionada({
+                      jugador: j,
+                      puntos: j.points,
+                      medallaEquipoIdeal,
+                      sinMedalla,
+                    })
                   }
                 />
               ) : (
@@ -318,22 +306,19 @@ export default function CanchaEquipo({
                   cartasEquipoDT &&
                   suplente.integranteEquipoIdeal !== true
                 }
-                onClick={
-                  esMovil
-                    ? () =>
-                        setCartaSeleccionada({
-                          jugador: suplente,
-                          puntos: suplentePuntosMitad
-                            ? suplente.points / 2
-                            : suplente.points,
-                        medallaEquipoIdeal:
-                          cartasEquipoIdeal ||
-                          suplente.integranteEquipoIdeal === true,
-                        sinMedalla:
-                          cartasEquipoDT &&
-                          suplente.integranteEquipoIdeal !== true,
-                        })
-                    : undefined
+                onClick={() =>
+                  setCartaSeleccionada({
+                    jugador: suplente,
+                    puntos: suplentePuntosMitad
+                      ? suplente.points / 2
+                      : suplente.points,
+                    medallaEquipoIdeal:
+                      cartasEquipoIdeal ||
+                      suplente.integranteEquipoIdeal === true,
+                    sinMedalla:
+                      cartasEquipoDT &&
+                      suplente.integranteEquipoIdeal !== true,
+                  })
                 }
               />
             </div>
@@ -353,13 +338,13 @@ export default function CanchaEquipo({
       )}
       {usaCartaDT && (
         <p
-          className="mt-1 text-center text-[10px] md:hidden"
+          className="mt-1 text-center text-[10px]"
           style={{ color: "var(--dim)" }}
         >
-          Tocá una carta para verla ampliada
+          Seleccioná una carta para verla ampliada
         </p>
       )}
-      {esMovil && cartaSeleccionada && (
+      {cartaSeleccionada && (
         <CartaDTModal
           jugador={cartaSeleccionada.jugador}
           puntos={cartaSeleccionada.puntos}

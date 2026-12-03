@@ -381,7 +381,7 @@ body {
   gap: 1cqw;
   border-radius: 1.3cqw;
   padding: 1.2cqw 1.5cqw;
-  background: rgba(7, 25, 15, 0.68);
+  background: rgba(7, 25, 15, 0.38);
 }
 
 .carta-dt-estadisticas-generales b {
@@ -396,10 +396,32 @@ body {
 }
 
 .carta-dt-cotizacion-destacada > span {
+  font-family: var(--font-bebas), Impact, sans-serif;
   font-size: 5.5cqw;
 }
 
+.carta-dt-cotizacion-textos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 0.95;
+}
+
+.carta-dt-cotizacion-textos > span {
+  color: var(--gold);
+  font-family: var(--font-bebas), Impact, sans-serif;
+  font-size: 5.5cqw;
+}
+
+.carta-dt-cotizacion-textos > small {
+  margin-top: 0.8cqw;
+  color: var(--gold);
+  font-family: var(--font-bebas), Impact, sans-serif;
+  font-size: 4.2cqw;
+}
+
 .carta-dt-cotizacion-destacada > b {
+  font-family: var(--font-bebas), Impact, sans-serif;
   font-size: 12cqw;
 }
 

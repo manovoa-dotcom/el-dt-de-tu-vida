@@ -670,6 +670,44 @@ export default function ConvocatoriaClient({
               : "Anotarme"}
           </button>
         )}
+        <div className="mt-4">
+          <div className="grid grid-cols-3 gap-2">
+            <div className="rounded-lg px-2 py-3 text-center" style={{ background: "rgba(29,87,68,0.72)" }}>
+              <div className="bebas text-2xl leading-none" style={{ color: "var(--gold)" }}>
+                {titulares.length}/{titularesEsperados}
+              </div>
+              <div className="mt-1 text-[11px]" style={{ color: "var(--tx)" }}>Titulares</div>
+            </div>
+            <div className="rounded-lg px-2 py-3 text-center" style={{ background: "rgba(29,87,68,0.72)" }}>
+              <div className="bebas text-2xl leading-none" style={{ color: "var(--gold)" }}>
+                {suplente ? 1 : 0}/1
+              </div>
+              <div className="mt-1 text-[11px]" style={{ color: "var(--tx)" }}>Suplentes</div>
+            </div>
+            <div className="rounded-lg px-2 py-3 text-center" style={{ background: "rgba(29,87,68,0.72)" }}>
+              <div className="bebas text-2xl leading-none" style={{ color: "var(--gold)" }}>
+                {presupuesto === null ? "∞" : total}
+              </div>
+              <div className="mt-1 text-[11px]" style={{ color: "var(--tx)" }}>Presupuesto</div>
+              {presupuesto !== null && (
+                <div className="mt-0.5 text-[10px]" style={{ color: "var(--dim)" }}>de {presupuesto}</div>
+              )}
+            </div>
+          </div>
+          {porcentajePresupuesto !== null && (
+            <div className="mt-3">
+              <div className="mb-1 flex items-center justify-between gap-2 text-[11px]">
+                <span style={{ color: "var(--tx)" }}>Presupuesto utilizado</span>
+                <span style={{ color: "var(--gold)" }}>
+                  {porcentajePresupuesto.toLocaleString("es-AR", { maximumFractionDigits: 1 })} %
+                </span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,0.14)" }}>
+                <div className="h-full rounded-full transition-all" style={{ width: `${porcentajePresupuesto}%`, background: "var(--gold)" }} />
+              </div>
+            </div>
+          )}
+        </div>
       </div>
       {/* Lista de convocados (jugables) */}
       <section className="mt-4 lg:col-start-1 lg:row-start-2 lg:mt-0">
@@ -752,62 +790,9 @@ export default function ConvocatoriaClient({
 
       <div className="mx-3 mt-5 min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-3 lg:mx-0 lg:mt-0">
       <section id="onboarding-mi-equipo" className="min-w-0 rounded-2xl p-4" style={{ background: "var(--g1)", border: "1px solid rgba(255,255,255,0.08)" }}>
-        <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="mb-3">
           <h2 className="bebas text-3xl tracking-wider">MI EQUIPO</h2>
-          <span
-            className="rounded-full px-2.5 py-1 text-[10px] font-bold"
-            style={{
-              background: equipoCompleto
-                ? "rgba(0,190,104,0.16)"
-                : estadoGuardado === "error" || (presupuesto !== null && total > presupuesto)
-                ? "rgba(226,59,77,0.16)"
-                : "rgba(255,255,255,0.08)",
-              color: estadoGuardado === "error" || (presupuesto !== null && total > presupuesto)
-                ? "var(--red)"
-                : equipoCompleto
-                ? "#16d982"
-                : "var(--dim)",
-            }}
-          >
-            {estadoGuardado === "error" ? textoEstado : equipoCompleto ? "Casi completo" : textoEstado || "Incompleto"}
-          </span>
         </div>
-        <div className="grid grid-cols-3 gap-2">
-          <div className="rounded-lg px-2 py-3 text-center" style={{ background: "rgba(29,87,68,0.72)" }}>
-            <div className="bebas text-2xl leading-none" style={{ color: "var(--gold)" }}>
-              {titulares.length}/{titularesEsperados}
-            </div>
-            <div className="mt-1 text-[11px]" style={{ color: "var(--tx)" }}>Titulares</div>
-          </div>
-          <div className="rounded-lg px-2 py-3 text-center" style={{ background: "rgba(29,87,68,0.72)" }}>
-            <div className="bebas text-2xl leading-none" style={{ color: "var(--gold)" }}>
-              {suplente ? 1 : 0}/1
-            </div>
-            <div className="mt-1 text-[11px]" style={{ color: "var(--tx)" }}>Suplentes</div>
-          </div>
-          <div className="rounded-lg px-2 py-3 text-center" style={{ background: "rgba(29,87,68,0.72)" }}>
-            <div className="bebas text-2xl leading-none" style={{ color: "var(--gold)" }}>
-              {presupuesto === null ? "∞" : total}
-            </div>
-            <div className="mt-1 text-[11px]" style={{ color: "var(--tx)" }}>Presupuesto</div>
-            {presupuesto !== null && (
-              <div className="mt-0.5 text-[10px]" style={{ color: "var(--dim)" }}>de {presupuesto}</div>
-            )}
-          </div>
-        </div>
-        {porcentajePresupuesto !== null && (
-          <div className="mt-3">
-            <div className="mb-1 flex items-center justify-between gap-2 text-[11px]">
-              <span style={{ color: "var(--tx)" }}>Presupuesto utilizado</span>
-              <span style={{ color: "var(--gold)" }}>
-                {porcentajePresupuesto.toLocaleString("es-AR", { maximumFractionDigits: 1 })} %
-              </span>
-            </div>
-            <div className="h-1.5 overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,0.14)" }}>
-              <div className="h-full rounded-full transition-all" style={{ width: `${porcentajePresupuesto}%`, background: "var(--gold)" }} />
-            </div>
-          </div>
-        )}
         <div className="mt-6 border-t border-white/10 pt-5">
           <CanchaEquipo
             titulares={jugadoresCancha}

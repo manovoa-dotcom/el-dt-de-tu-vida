@@ -65,7 +65,7 @@ id="onboarding-tabbar"
             Tu liga, cada fecha
           </div>
         </div>
-        <div className="flex flex-1 lg:flex-col lg:gap-1">
+        <div className="flex min-w-0 flex-1 lg:flex-col lg:gap-1">
           {tabs.map((t) => {
           const active = pathname.startsWith(t.href);
           const badge =
@@ -84,7 +84,7 @@ id="onboarding-tabbar"
                   ? "onboarding-tab-resultados"
                   : undefined
               }
-              className={`relative flex-1 py-2 text-center no-underline transition lg:flex lg:flex-none lg:items-center lg:rounded-xl lg:px-3 lg:py-3 lg:text-left hover:lg:bg-white/5 ${t.href === "/elecciones" ? "hidden lg:flex" : ""}`}
+              className={`relative min-w-0 flex-1 py-2 text-center no-underline transition lg:flex lg:flex-none lg:items-center lg:rounded-xl lg:px-3 lg:py-3 lg:text-left hover:lg:bg-white/5 ${t.href === "/elecciones" ? "hidden lg:flex" : ""}`}
               style={{
                 color: active ? "var(--gold)" : "var(--dim)",
                 background: active ? "linear-gradient(90deg, rgba(242,182,50,0.12), transparent)" : undefined,
@@ -138,7 +138,7 @@ id="onboarding-tabbar"
         <button
           type="button"
           onClick={() => setConfirm(true)}
-          className="flex-1 py-2 text-center transition lg:mt-3 lg:flex lg:flex-none lg:items-center lg:gap-3 lg:rounded-xl lg:px-3 lg:py-3 lg:text-left lg:hover:bg-white/5"
+          className="w-12 flex-none py-2 text-center transition lg:mt-3 lg:w-auto lg:flex lg:flex-none lg:items-center lg:gap-3 lg:rounded-xl lg:px-3 lg:py-3 lg:text-left lg:hover:bg-white/5"
           style={{ color: "var(--dim)" }}
         >
           <div className="flex justify-center">
