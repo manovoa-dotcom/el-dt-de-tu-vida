@@ -99,6 +99,33 @@ export default function BotonAnotarse({
         {anotadosCount} de {cupo} anotados
         {completo && " · completo"}
       </div>
+
+      <section className="mt-5 border-t border-white/10 pt-4 text-center">
+        <h2 className="bebas text-xl tracking-wider" style={{ color: "var(--gold)" }}>
+          APRENDIENDO DE LOS MAESTROS
+        </h2>
+        <a
+          href="/cards/dt-argentinos/Basile.png"
+          download="Alfio-Coco-Basile.png"
+          className="mx-auto mt-3 block aspect-[2/3] w-full max-w-[160px] overflow-hidden rounded-xl shadow-lg"
+          aria-label="Descargar carta de Alfio Coco Basile"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/cards/dt-argentinos/Basile.png"
+            alt="Carta coleccionable de Alfio Coco Basile"
+            className="h-full w-full object-contain"
+          />
+        </a>
+        <a
+          href="/cards/dt-argentinos/Basile.png"
+          download="Alfio-Coco-Basile.png"
+          className="mt-3 inline-flex rounded-lg px-4 py-2 text-xs font-bold no-underline"
+          style={{ background: "var(--gold)", color: "var(--g0)" }}
+        >
+          Descargar carta
+        </a>
+      </section>
     </>
   );
 }

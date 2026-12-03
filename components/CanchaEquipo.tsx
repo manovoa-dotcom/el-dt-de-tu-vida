@@ -19,6 +19,7 @@ export type JugadorCancha = {
   puntosTabla?: number;
   posicionTabla?: number | null;
   cantidadMedallasEquipoIdeal?: number;
+  rol?: string;
 };
 
 type CartaSeleccionada = {
@@ -116,6 +117,7 @@ type Props = {
   maxWidth?: number | string;
   cartasEquipoIdeal?: boolean;
   cartasEquipoDT?: boolean;
+  cotizacionDestacada?: boolean;
   medallaIdealEstrellas?: boolean;
   fecha?: number;
   fechaTexto?: string;
@@ -128,6 +130,7 @@ export default function CanchaEquipo({
   maxWidth = 460,
   cartasEquipoIdeal = false,
   cartasEquipoDT = false,
+  cotizacionDestacada = false,
   medallaIdealEstrellas = false,
   fecha,
   fechaTexto,
@@ -230,8 +233,10 @@ export default function CanchaEquipo({
                   items={j.items}
                   medallaEquipoIdeal={medallaEquipoIdeal}
                   sinMedalla={sinMedalla}
+                  cotizacionDestacada={cotizacionDestacada}
                   illustrationUrl={j.illustrationUrl}
                   illustrationVariant="player"
+                  etiqueta={j.rol}
                   onClick={() =>
                     setCartaSeleccionada({
                       jugador: j,
@@ -298,6 +303,7 @@ export default function CanchaEquipo({
                 items={suplente.items}
                 illustrationUrl={suplente.illustrationUrl}
                 illustrationVariant="player"
+                etiqueta={suplente.rol}
                 medallaEquipoIdeal={
                   cartasEquipoIdeal ||
                   suplente.integranteEquipoIdeal === true
@@ -306,6 +312,7 @@ export default function CanchaEquipo({
                   cartasEquipoDT &&
                   suplente.integranteEquipoIdeal !== true
                 }
+                cotizacionDestacada={cotizacionDestacada}
                 onClick={() =>
                   setCartaSeleccionada({
                     jugador: suplente,
@@ -352,6 +359,7 @@ export default function CanchaEquipo({
           fechaTexto={fechaTexto ?? ""}
           medallaEquipoIdeal={cartaSeleccionada.medallaEquipoIdeal}
           sinMedalla={cartaSeleccionada.sinMedalla}
+          cotizacionDestacada={cotizacionDestacada}
           onCerrar={() => setCartaSeleccionada(null)}
         />
       )}
@@ -366,6 +374,7 @@ function CartaDTModal({
   fechaTexto,
   medallaEquipoIdeal,
   sinMedalla,
+  cotizacionDestacada,
   onCerrar,
 }: {
   jugador: JugadorCancha;
@@ -374,6 +383,7 @@ function CartaDTModal({
   fechaTexto: string;
   medallaEquipoIdeal: boolean;
   sinMedalla: boolean;
+  cotizacionDestacada: boolean;
   onCerrar: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -420,6 +430,8 @@ function CartaDTModal({
           items={jugador.items}
           illustrationUrl={jugador.illustrationUrl}
           illustrationVariant="player"
+          etiqueta={jugador.rol}
+          cotizacionDestacada={cotizacionDestacada}
           valorMercado={jugador.valorMercado}
           puntosTabla={jugador.puntosTabla}
           posicionTabla={jugador.posicionTabla}

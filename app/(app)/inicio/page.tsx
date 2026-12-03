@@ -266,7 +266,6 @@ export default async function InicioPage() {
               completo={completo}
             />
           </div>
-
           {espera > 0 && (
             <div
               className="mt-2 text-center text-[10px]"

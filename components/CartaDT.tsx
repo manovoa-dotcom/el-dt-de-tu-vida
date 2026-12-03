@@ -32,8 +32,10 @@ type Props = {
   items?: ItemCartaDT[];
   medallaEquipoIdeal?: boolean;
   sinMedalla?: boolean;
+  cotizacionDestacada?: boolean;
   illustrationUrl?: string | null;
   illustrationVariant?: "player" | "charly-dt";
+  etiqueta?: string;
   onClick?: () => void;
 };
 
@@ -60,8 +62,10 @@ export default function CartaDT({
   items,
   medallaEquipoIdeal = false,
   sinMedalla = false,
+  cotizacionDestacada = false,
   illustrationUrl,
   illustrationVariant,
+  etiqueta,
   onClick,
 }: Props) {
   const medalla = medallaEquipoIdeal
@@ -93,6 +97,7 @@ export default function CartaDT({
     puntosTabla !== undefined &&
     posicionTabla !== undefined &&
     cantidadMedallasEquipoIdeal !== undefined;
+  const mostrarCotizacionDestacada = mostrarTablaGeneral || cotizacionDestacada;
   const ariaLabel = medallaEquipoIdeal
     ? `Carta de ${alias}, ${puntos} puntos, Equipo Ideal.`
     : sinMedalla
@@ -183,6 +188,7 @@ export default function CartaDT({
       <div className="absolute left-[42%] right-[11%] top-[37%] z-10 text-right">
         <div className="carta-dt-nombre">{nombre || "DT"}</div>
         <div className="carta-dt-alias">{alias}</div>
+        {etiqueta && <div className="carta-dt-etiqueta">{etiqueta}</div>}
       </div>
 
       <div
@@ -240,10 +246,10 @@ export default function CartaDT({
 
       {valorMercado !== undefined && (
         <div
-          className={`absolute left-[11%] right-[11%] top-[52%] z-10 flex items-center justify-between rounded-[2cqw] bg-[rgba(7,25,15,0.62)] px-[2cqw] py-[1cqw] text-white${mostrarTablaGeneral ? " carta-dt-cotizacion-destacada" : ""}`}
-          style={{ top: mostrarTablaGeneral ? "80%" : undefined }}
+          className={`absolute left-[11%] right-[11%] top-[52%] z-10 flex items-center justify-between rounded-[2cqw] bg-[rgba(7,25,15,0.62)] px-[2cqw] py-[1cqw] text-white${mostrarCotizacionDestacada ? " carta-dt-cotizacion-destacada" : ""}`}
+          style={{ top: mostrarCotizacionDestacada ? "80%" : undefined }}
         >
-          {mostrarTablaGeneral ? (
+          {mostrarCotizacionDestacada ? (
             <div className="carta-dt-cotizacion-textos">
               <span>Cotización</span>
               <small>Fecha {fecha}</small>
@@ -254,7 +260,7 @@ export default function CartaDT({
             </span>
           )}
           <b className="font-[var(--font-bebas)] text-[8cqw] leading-none text-[var(--gold)]">
-            {mostrarTablaGeneral ? "$" : ""}{formatPoints(valorMercado)}
+            {mostrarCotizacionDestacada ? "$" : ""}{formatPoints(valorMercado)}
           </b>
         </div>
       )}

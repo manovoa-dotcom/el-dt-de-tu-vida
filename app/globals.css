@@ -320,6 +320,16 @@ body {
   text-transform: uppercase;
 }
 
+.carta-dt-etiqueta {
+  margin-top: 0.8cqw;
+  color: var(--gold);
+  font-family: var(--font-bebas), Impact, sans-serif;
+  font-size: 5.5cqw;
+  line-height: 0.9;
+  letter-spacing: 0.08em;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.9);
+}
+
 .carta-dt-jugadores {
   display: grid;
   grid-template-columns: 1fr;
@@ -339,6 +349,8 @@ body {
   color: #fff;
   font-size: 5.5cqw;
   line-height: 1;
+  font-family: "Arial Rounded MT Bold", "Arial Rounded MT", Arial, sans-serif;
+  font-weight: 700;
 }
 
 .carta-dt-item {
