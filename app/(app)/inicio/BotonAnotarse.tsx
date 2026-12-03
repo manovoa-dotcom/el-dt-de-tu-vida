@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -104,28 +104,65 @@ export default function BotonAnotarse({
         <h2 className="bebas text-xl tracking-wider" style={{ color: "var(--gold)" }}>
           APRENDIENDO DE LOS MAESTROS
         </h2>
-        <a
-          href="/cards/dt-argentinos/Basile.png"
-          download="Alfio-Coco-Basile.png"
-          className="mx-auto mt-3 block aspect-[2/3] w-full max-w-[160px] overflow-hidden rounded-xl shadow-lg"
-          aria-label="Descargar carta de Alfio Coco Basile"
-        >
+        <CartaColeccionableBasile />
+      </section>
+    </>
+  );
+}
+
+function CartaColeccionableBasile() {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => dialogRef.current?.showModal()}
+        className="mx-auto mt-3 block aspect-[2/3] w-full max-w-[160px] overflow-hidden rounded-xl border-0 bg-transparent p-0 shadow-lg"
+        aria-label="Ampliar carta de Alfio Coco Basile"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/cards/dt-argentinos/Basile.png"
+          alt=""
+          className="h-full w-full object-contain"
+        />
+      </button>
+
+      <dialog
+        ref={dialogRef}
+        className="carta-dt-modal"
+        aria-label="Carta ampliada de Alfio Coco Basile"
+        onClick={(event) => {
+          if (event.target === event.currentTarget) dialogRef.current?.close();
+        }}
+      >
+        <div className="relative">
+          <button
+            type="button"
+            autoFocus
+            onClick={() => dialogRef.current?.close()}
+            aria-label="Cerrar carta ampliada"
+            className="absolute -right-2 -top-3 z-20 grid h-10 w-10 place-items-center rounded-full border border-white/30 bg-[#0a2818] text-2xl text-white shadow-lg"
+          >
+            ×
+          </button>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/cards/dt-argentinos/Basile.png"
             alt="Carta coleccionable de Alfio Coco Basile"
-            className="h-full w-full object-contain"
+            className="block w-full rounded-xl"
           />
-        </a>
-        <a
-          href="/cards/dt-argentinos/Basile.png"
-          download="Alfio-Coco-Basile.png"
-          className="mt-3 inline-flex rounded-lg px-4 py-2 text-xs font-bold no-underline"
-          style={{ background: "var(--gold)", color: "var(--g0)" }}
-        >
-          Descargar carta
-        </a>
-      </section>
+          <a
+            href="/cards/dt-argentinos/Basile.pdf"
+            download="Basile.pdf"
+            className="mt-3 flex w-full justify-center rounded-lg px-4 py-3 text-sm font-bold no-underline"
+            style={{ background: "var(--gold)", color: "var(--g0)" }}
+          >
+            Descargar carta en PDF
+          </a>
+        </div>
+      </dialog>
     </>
   );
 }
