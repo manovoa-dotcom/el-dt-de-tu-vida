@@ -121,7 +121,7 @@ function CartaColeccionable({ carta }: { carta: CartaMaestro }) {
       <button
         type="button"
         onClick={() => dialogRef.current?.showModal()}
-        className="mx-auto mt-3 block aspect-[2/3] w-full max-w-[160px] overflow-hidden rounded-xl border-0 bg-transparent p-0 shadow-lg"
+        className="mx-auto mt-3 block aspect-[2/3] w-full max-w-[190px] overflow-hidden rounded-xl border-0 bg-transparent p-0 shadow-lg"
         aria-label={`Ampliar carta de ${carta.nombre}`}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -84,11 +84,10 @@ id="onboarding-tabbar"
                   ? "onboarding-tab-resultados"
                   : undefined
               }
-              className={`relative min-w-0 flex-1 py-2 text-center no-underline transition lg:flex lg:flex-none lg:items-center lg:rounded-xl lg:px-3 lg:py-3 lg:text-left hover:lg:bg-white/5 ${t.href === "/elecciones" ? "hidden lg:flex" : ""}`}
+              className={`relative min-w-0 flex-1 py-2 text-center no-underline transition lg:flex lg:flex-none lg:items-center lg:rounded-xl lg:px-3 lg:py-3 lg:text-left hover:lg:bg-white/5 ${active ? "lg:shadow-[inset_3px_0_0_var(--gold)]" : ""} ${t.href === "/elecciones" ? "hidden lg:flex" : ""}`}
               style={{
                 color: active ? "var(--gold)" : "var(--dim)",
                 background: active ? "linear-gradient(90deg, rgba(242,182,50,0.12), transparent)" : undefined,
-                boxShadow: active ? "inset 3px 0 0 var(--gold)" : undefined,
               }}
             >
               <div className="relative inline-flex flex-col items-center lg:w-full lg:flex-1 lg:flex-row lg:items-center lg:gap-3">
