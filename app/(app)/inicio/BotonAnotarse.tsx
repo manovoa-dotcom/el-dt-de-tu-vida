@@ -159,6 +159,7 @@ function CartaColeccionable({ carta }: { carta: CartaMaestro }) {
           <a
             href={carta.pdf}
             download={`${carta.id}.pdf`}
+            onClick={() => dialogRef.current?.close()}
             className="mt-3 flex w-full justify-center rounded-lg px-4 py-3 text-sm font-bold no-underline"
             style={{ background: "var(--gold)", color: "var(--g0)" }}
           >
