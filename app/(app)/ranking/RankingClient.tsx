@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition, useState } from "react";
 import Avatar from "@/components/Avatar";
-import Carta from "@/components/Carta";
+import CartaDT, { type ItemCartaDT } from "@/components/CartaDT";
 import CanchaEquipo from "@/components/CanchaEquipo";
 import NombreMiembro from "@/components/NombreMiembro";
+import { getDTAvatarUrl } from "@/lib/dt-avatars";
+import { getPlayerAvatarUrl } from "@/lib/player-avatars";
 import { formatearPuntos } from "@/lib/puntaje-dt";
 import { formatMemberDisplayName } from "@/lib/member-display-name";
 import { anularTarjeta, rehabilitarTarjeta } from "./actions";
@@ -85,6 +87,12 @@ export default function RankingClient({
           return a.alias.localeCompare(b.alias);
         })
     : rankingJugadores;
+  const medallasDTDelAnio = dtDelAnio
+    ? getMedallasDTItems(dtDelAnio.medallas)
+    : [];
+  const ilustracionDTDelAnio = dtDelAnio
+    ? getDTAvatarUrl(dtDelAnio.alias)
+    : null;
 
   return (
     <div>
@@ -223,20 +231,35 @@ export default function RankingClient({
 
       {dtDelAnio && (
         <div className="mx-3 mt-3 flex justify-center">
-          <Carta
-            alias={dtDelAnio.alias}
-            photoUrl={dtDelAnio.photo_url}
-            puntos={dtDelAnio.total_points}
-            posicion={1}
-            medallasDT={dtDelAnio.medallas}
-            size="lg"
-            onClick={() => setFichaDT(dtDelAnio.member_id)}
-          />
+          <div className="w-full max-w-[280px]">
+            <CartaDT
+              nombre={dtDelAnio.real_name}
+              alias={dtDelAnio.alias}
+              photoUrl={dtDelAnio.photo_url}
+              puntos={dtDelAnio.total_points}
+              posicion={1}
+              fecha={1}
+              fechaTexto="RANKING GENERAL"
+              footerTitle="DT DEL AÑO"
+              titulares={[]}
+              suplente={null}
+              items={medallasDTDelAnio}
+              medallaEquipoIdeal
+              illustrationUrl={ilustracionDTDelAnio}
+              illustrationVariant={
+                ilustracionDTDelAnio === "/dt-avatars/charly-novoa.png"
+                  ? "charly-dt"
+                  : undefined
+              }
+              etiqueta="DT DEL AÑO"
+              onClick={() => setFichaDT(dtDelAnio.member_id)}
+            />
+          </div>
         </div>
       )}
 
       {equipoIdealAnio.length > 0 ? (
-        <div className="mx-auto mt-3 px-3">
+        <div className="mx-auto mt-3 px-1">
           <CanchaEquipo
             titulares={equipoIdealAnio.map((j) => ({
               member_id: j.member_id,
@@ -244,12 +267,11 @@ export default function RankingClient({
               real_name: j.real_name,
               photo_url: j.photo_url,
               points: j.total_points,
-              posicion:
-                rankingJugadores.findIndex((x) => x.member_id === j.member_id) +
-                1,
-              estrellas: j.estrellas,
+              illustrationUrl: getPlayerAvatarUrl(j.alias),
             }))}
-            medallaIdealEstrellas
+            cartasEquipoIdeal
+            footerTitle="RANKING GENERAL"
+            maxWidth="100%"
           />
         </div>
       ) : (
@@ -508,6 +530,26 @@ function FilaJugador({
   );
 }
 
+function getMedallasDTItems(medallas: DTRanking["medallas"]): ItemCartaDT[] {
+  return [
+    {
+      label: "Medallas de oro",
+      points: medallas.oro,
+      iconUrl: "/cards/medalla-oro.png",
+    },
+    {
+      label: "Medallas de plata",
+      points: medallas.plata,
+      iconUrl: "/cards/medalla-plata.png",
+    },
+    {
+      label: "Medallas de bronce",
+      points: medallas.bronce,
+      iconUrl: "/cards/medalla-bronce.png",
+    },
+  ].filter((item) => item.points !== 0);
+}
+
 function FichaDT({
   dt,
   posicion,
@@ -519,6 +561,8 @@ function FichaDT({
 }) {
   const [verHistorial, setVerHistorial] = useState(false);
   const [fechaAbierta, setFechaAbierta] = useState<string | null>(null);
+  const estadisticas = getMedallasDTItems(dt.medallas);
+  const illustrationUrl = getDTAvatarUrl(dt.alias);
 
   return (
     <div className="mx-3 mt-3 pb-6">
@@ -531,14 +575,29 @@ function FichaDT({
         ← Volver al ranking
       </button>
 
-      <div className="mt-3 flex justify-center">
-        <Carta
+      <div className="mx-auto mt-3 w-full max-w-[320px]">
+        <CartaDT
+          nombre={dt.real_name}
           alias={dt.alias}
           photoUrl={dt.photo_url}
           puntos={dt.total_points}
-          posicion={posicion}
-          medallasDT={dt.medallas}
-          size="lg"
+          posicion={1}
+          rankingPosition={posicion}
+          fecha={posicion}
+          fechaTexto="RANKING GENERAL"
+          footerTitle="RANKING GENERAL"
+          titulares={[]}
+          suplente={null}
+          items={estadisticas}
+          sinMedalla
+          rankingCard
+          illustrationUrl={illustrationUrl}
+          illustrationVariant={
+            illustrationUrl === "/dt-avatars/charly-novoa.png"
+              ? "charly-dt"
+              : undefined
+          }
+          etiqueta="DT · TEMPORADA"
         />
       </div>
 
@@ -682,6 +741,19 @@ function FichaJugador({
   const [verTarjetas, setVerTarjetas] = useState(false);
 
   const itemsLogrados = items.filter((it) => (jugador.por_item[it.key] ?? 0) > 0);
+  const itemsDeCarta: ItemCartaDT[] = [
+    { label: "Veces en Equipo Ideal", points: jugador.estrellas },
+    { label: "Tarjetas rojas", points: jugador.tarjetas },
+    ...[...itemsLogrados]
+      .sort(
+        (a, b) =>
+          (jugador.por_item[b.key] ?? 0) - (jugador.por_item[a.key] ?? 0)
+      )
+      .map((item) => ({
+        label: item.label,
+        points: jugador.por_item[item.key] ?? 0,
+      })),
+  ].filter((item) => item.points !== 0);
 
   return (
     <div className="mx-3 mt-3 pb-6">
@@ -694,15 +766,25 @@ function FichaJugador({
         ← Volver al ranking
       </button>
 
-      <div className="mt-3 flex justify-center">
-        <Carta
+      <div className="mx-auto mt-3 w-full max-w-[320px]">
+        <CartaDT
+          nombre={jugador.real_name}
           alias={jugador.alias}
           photoUrl={jugador.photo_url}
           puntos={jugador.total_points}
-          posicion={posicion}
-          estrellas={jugador.estrellas}
-          medallaIdeal
-          size="lg"
+          posicion={1}
+          rankingPosition={posicion}
+          fecha={posicion}
+          fechaTexto="RANKING GENERAL"
+          footerTitle="RANKING GENERAL"
+          titulares={[]}
+          suplente={null}
+          items={itemsDeCarta}
+          sinMedalla
+          rankingCard
+          illustrationUrl={getPlayerAvatarUrl(jugador.alias)}
+          illustrationVariant="player"
+          etiqueta="JUGADOR · TEMPORADA"
         />
       </div>
 

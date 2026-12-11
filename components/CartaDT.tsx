@@ -13,6 +13,7 @@ export type JugadorCartaDT = {
 export type ItemCartaDT = {
   label: string;
   points: number;
+  iconUrl?: string;
 };
 
 type Props = {
@@ -25,14 +26,17 @@ type Props = {
   posicionTabla?: number | null;
   cantidadMedallasEquipoIdeal?: number;
   posicion: 1 | 2 | 3;
+  rankingPosition?: number;
   fecha: number;
   fechaTexto: string;
+  footerTitle?: string;
   titulares: JugadorCartaDT[];
   suplente: JugadorCartaDT | null;
   items?: ItemCartaDT[];
   medallaEquipoIdeal?: boolean;
   sinMedalla?: boolean;
   cotizacionDestacada?: boolean;
+  rankingCard?: boolean;
   illustrationUrl?: string | null;
   illustrationVariant?: "player" | "charly-dt";
   etiqueta?: string;
@@ -55,14 +59,17 @@ export default function CartaDT({
   posicionTabla,
   cantidadMedallasEquipoIdeal,
   posicion,
+  rankingPosition,
   fecha,
   fechaTexto,
+  footerTitle,
   titulares,
   suplente,
   items,
   medallaEquipoIdeal = false,
   sinMedalla = false,
   cotizacionDestacada = false,
+  rankingCard = false,
   illustrationUrl,
   illustrationVariant,
   etiqueta,
@@ -98,10 +105,26 @@ export default function CartaDT({
     posicionTabla !== undefined &&
     cantidadMedallasEquipoIdeal !== undefined;
   const mostrarCotizacionDestacada = mostrarTablaGeneral || cotizacionDestacada;
+  const rankingPlayerCard = rankingCard && illustrationVariant === "player";
+  const rankingPlayerCardDensity =
+    !rankingPlayerCard || (items?.length ?? 0) < 6
+      ? ""
+      : (items?.length ?? 0) > 9
+        ? " carta-dt-ranking-jugador-supercompacta"
+        : " carta-dt-ranking-jugador-compacta";
+  const itemsTop = rankingPlayerCard
+    ? "55.5%"
+    : rankingCard
+      ? "62%"
+      : items !== undefined
+        ? "55%"
+        : valorMercado !== undefined
+          ? "58%"
+          : "50%";
   const ariaLabel = medallaEquipoIdeal
     ? `Carta de ${alias}, ${puntos} puntos, Equipo Ideal.`
     : sinMedalla
-      ? `Carta de ${nombre || alias}${valorMercado !== undefined ? `, cotización $${formatPoints(valorMercado)}` : ""}, ${puntos} puntos, con detalle de ítems.`
+      ? `Carta de ${nombre || alias}${valorMercado !== undefined ? `, cotización $${formatPoints(valorMercado)}` : ""}, ${puntos} puntos${rankingPosition !== undefined ? `, puesto #${rankingPosition}` : ""}${footerTitle ? `, ${footerTitle}` : ""}, con detalle de ítems.`
       : `Ver equipo de ${alias}, ${puntos} puntos, ${medalla.label}. El suplente suma la mitad de sus puntos.`;
   const illustrationVariantClass =
     illustrationVariant === "player"
@@ -115,7 +138,7 @@ export default function CartaDT({
       type="button"
       onClick={onClick}
       disabled={!onClick}
-      className="carta-dt"
+      className={`carta-dt${rankingPlayerCard ? " carta-dt-ranking-jugador" : ""}${rankingPlayerCardDensity}`}
       aria-label={ariaLabel}
       style={
         {
@@ -185,24 +208,67 @@ export default function CartaDT({
         </div>
       )}
 
-      <div className="absolute left-[42%] right-[11%] top-[37%] z-10 text-right">
+      <div
+        className={`absolute left-[42%] right-[11%] ${rankingPlayerCard ? "top-[34.5%]" : "top-[37%]"} z-10 text-right`}
+      >
         <div className="carta-dt-nombre">{nombre || "DT"}</div>
         <div className="carta-dt-alias">{alias}</div>
-        {etiqueta && <div className="carta-dt-etiqueta">{etiqueta}</div>}
+        {etiqueta && !rankingCard && (
+          <div className="carta-dt-etiqueta">{etiqueta}</div>
+        )}
       </div>
+
+      {etiqueta && rankingCard && (
+        <div
+          className={`absolute left-[11%] right-[11%] ${rankingPlayerCard ? "top-[44.5%]" : "top-[52%]"} z-10`}
+        >
+          <div className="carta-dt-etiqueta-ranking">
+            <span
+              className={`carta-dt-etiqueta-ranking-titulo${rankingPlayerCard ? " carta-dt-etiqueta-ranking-titulo-jugador" : ""}`}
+            >
+              {rankingPlayerCard ? (
+                <>
+                  <span>JUGADOR</span>
+                  <small>TEMPORADA</small>
+                </>
+              ) : (
+                etiqueta
+              )}
+            </span>
+            {rankingPosition !== undefined && (
+              <span className="carta-dt-etiqueta-ranking-puesto">
+                #{rankingPosition}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
 
       <div
         className="absolute left-[11%] right-[11%] z-10"
-        style={{ top: items !== undefined ? "55%" : valorMercado !== undefined ? "58%" : "50%" }}
+        style={{ top: itemsTop }}
       >
         <div className="carta-dt-jugadores">
           {items
             ? items.map((item, index) => (
                 <div
-                  className="carta-dt-jugador carta-dt-item"
+                  className={`carta-dt-jugador carta-dt-item${item.iconUrl ? " carta-dt-item-con-icono" : ""}`}
                   key={`${item.label}-${index}`}
                 >
-                  <span className="truncate">{item.label}</span>
+                  {item.iconUrl ? (
+                    <span className="flex min-w-0 items-center gap-[1cqw]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={item.iconUrl}
+                        alt=""
+                        aria-hidden="true"
+                        className="h-[8cqw] w-[5cqw] shrink-0 object-contain"
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                  ) : (
+                    <span className="truncate">{item.label}</span>
+                  )}
                   <b>{formatPoints(item.points)}</b>
                 </div>
               ))
@@ -268,8 +334,14 @@ export default function CartaDT({
       {!mostrarTablaGeneral && (
       <div className="carta-dt-footer absolute bottom-[6.5%] left-[11%] right-[11%] z-10 flex items-end justify-between">
         <div className="text-left">
-          <div className="carta-dt-fecha">FECHA {fecha}</div>
-          <div className="carta-dt-dia">{fechaTexto}</div>
+          {footerTitle ? (
+            <div className="carta-dt-fecha">{footerTitle}</div>
+          ) : (
+            <>
+              <div className="carta-dt-fecha">FECHA {fecha}</div>
+              <div className="carta-dt-dia">{fechaTexto}</div>
+            </>
+          )}
         </div>
         <div className="flex items-baseline gap-[5%]">
           <span className="carta-dt-puntos-label">pts</span>

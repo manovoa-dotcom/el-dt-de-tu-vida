@@ -210,6 +210,13 @@ body {
   left: 6%;
 }
 
+.carta-dt-ranking-jugador .carta-dt-avatar-ilustracion-jugador {
+  left: 8%;
+  top: 4.5%;
+  width: 46%;
+  height: 40%;
+}
+
 .carta-dt-avatar-ilustracion-charly-dt {
   left: 4.5%;
   top: 7%;
@@ -320,6 +327,14 @@ body {
   text-transform: uppercase;
 }
 
+.carta-dt-ranking-jugador .carta-dt-nombre {
+  font-size: 5.2cqw;
+}
+
+.carta-dt-ranking-jugador .carta-dt-alias {
+  font-size: 10.5cqw;
+}
+
 .carta-dt-etiqueta {
   margin-top: 0.8cqw;
   color: var(--gold);
@@ -328,6 +343,46 @@ body {
   line-height: 0.9;
   letter-spacing: 0.08em;
   text-shadow: 0 2px 3px rgba(0, 0, 0, 0.9);
+}
+
+.carta-dt-etiqueta-ranking {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 8cqw;
+  gap: 1cqw;
+  padding: 0.4cqw 1.5cqw;
+  border-radius: 1.5cqw;
+  background: rgba(7, 25, 15, 0.38);
+  color: var(--gold);
+  font-family: var(--font-bebas), Impact, sans-serif;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.carta-dt-etiqueta-ranking-titulo {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 11.2cqw;
+  text-align: left;
+}
+
+.carta-dt-etiqueta-ranking-puesto {
+  flex: 0 0 auto;
+  font-size: 11.2cqw;
+}
+
+.carta-dt-etiqueta-ranking-titulo-jugador {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45cqw;
+  font-size: 10.2cqw;
+  line-height: 0.85;
+}
+
+.carta-dt-etiqueta-ranking-titulo-jugador > small {
+  font-size: 7.9cqw;
+  line-height: 0.75;
 }
 
 .carta-dt-jugadores {
@@ -353,8 +408,56 @@ body {
   font-weight: 700;
 }
 
+.carta-dt-ranking-jugador .carta-dt-jugadores {
+  gap: 0.25cqw;
+}
+
+.carta-dt-ranking-jugador .carta-dt-jugador {
+  min-height: 4.8cqw;
+  padding: 0.1cqw 1cqw;
+  font-size: 4.1cqw;
+}
+
+.carta-dt-ranking-jugador-compacta .carta-dt-jugadores {
+  gap: 0.1cqw;
+}
+
+.carta-dt-ranking-jugador-compacta .carta-dt-jugador {
+  min-height: 3.8cqw;
+  padding: 0 0.8cqw;
+  font-size: 3.6cqw;
+}
+
+.carta-dt-ranking-jugador-compacta .carta-dt-jugador b {
+  font-size: 4.6cqw;
+}
+
+.carta-dt-ranking-jugador-supercompacta .carta-dt-jugadores {
+  gap: 0;
+}
+
+.carta-dt-ranking-jugador-supercompacta .carta-dt-jugador {
+  min-height: 3.2cqw;
+  padding: 0 0.6cqw;
+  font-size: 3.3cqw;
+}
+
+.carta-dt-ranking-jugador-supercompacta .carta-dt-jugador b {
+  font-size: 3.8cqw;
+}
+
+.carta-dt-ranking-jugador .carta-dt-item {
+  grid-template-columns: minmax(0, 1fr) 16cqw;
+}
+
 .carta-dt-item {
   grid-template-columns: minmax(0, 1fr) 20cqw;
+}
+
+.carta-dt-item-con-icono {
+  grid-template-columns: minmax(0, 1fr) 14cqw;
+  min-height: 8cqw;
+  font-size: 5cqw;
 }
 
 .carta-dt-item b {
@@ -483,4 +586,8 @@ body {
   font-family: var(--font-bebas), Impact, sans-serif;
   font-size: 14cqw;
   line-height: 0.8;
+}
+
+.carta-dt-ranking-jugador .carta-dt-puntos {
+  font-size: 12.5cqw;
 }

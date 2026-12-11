@@ -119,6 +119,7 @@ type Props = {
   cartasEquipoDT?: boolean;
   cotizacionDestacada?: boolean;
   medallaIdealEstrellas?: boolean;
+  footerTitle?: string;
   fecha?: number;
   fechaTexto?: string;
 };
@@ -132,6 +133,7 @@ export default function CanchaEquipo({
   cartasEquipoDT = false,
   cotizacionDestacada = false,
   medallaIdealEstrellas = false,
+  footerTitle,
   fecha,
   fechaTexto,
 }: Props) {
@@ -228,6 +230,7 @@ export default function CanchaEquipo({
                   posicion={1}
                   fecha={fecha ?? 0}
                   fechaTexto={fechaTexto ?? ""}
+                  footerTitle={footerTitle}
                   titulares={[]}
                   suplente={null}
                   items={j.items}
@@ -298,6 +301,7 @@ export default function CanchaEquipo({
                 posicion={1}
                 fecha={fecha ?? 0}
                 fechaTexto={fechaTexto ?? ""}
+                footerTitle={footerTitle}
                 titulares={[]}
                 suplente={null}
                 items={suplente.items}
@@ -357,6 +361,7 @@ export default function CanchaEquipo({
           puntos={cartaSeleccionada.puntos}
           fecha={fecha ?? 0}
           fechaTexto={fechaTexto ?? ""}
+          footerTitle={footerTitle}
           medallaEquipoIdeal={cartaSeleccionada.medallaEquipoIdeal}
           sinMedalla={cartaSeleccionada.sinMedalla}
           cotizacionDestacada={cotizacionDestacada}
@@ -372,6 +377,7 @@ function CartaDTModal({
   puntos,
   fecha,
   fechaTexto,
+  footerTitle,
   medallaEquipoIdeal,
   sinMedalla,
   cotizacionDestacada,
@@ -381,6 +387,7 @@ function CartaDTModal({
   puntos: number;
   fecha: number;
   fechaTexto: string;
+  footerTitle?: string;
   medallaEquipoIdeal: boolean;
   sinMedalla: boolean;
   cotizacionDestacada: boolean;
@@ -425,6 +432,7 @@ function CartaDTModal({
           posicion={1}
           fecha={fecha}
           fechaTexto={fechaTexto}
+          footerTitle={footerTitle}
           titulares={[]}
           suplente={null}
           items={jugador.items}
