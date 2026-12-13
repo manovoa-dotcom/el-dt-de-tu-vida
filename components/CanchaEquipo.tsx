@@ -117,6 +117,7 @@ type Props = {
   maxWidth?: number | string;
   cartasEquipoIdeal?: boolean;
   cartasEquipoDT?: boolean;
+  cartasEquipoTemporada?: boolean;
   cotizacionDestacada?: boolean;
   medallaIdealEstrellas?: boolean;
   footerTitle?: string;
@@ -131,6 +132,7 @@ export default function CanchaEquipo({
   maxWidth = 460,
   cartasEquipoIdeal = false,
   cartasEquipoDT = false,
+  cartasEquipoTemporada = false,
   cotizacionDestacada = false,
   medallaIdealEstrellas = false,
   footerTitle,
@@ -239,7 +241,14 @@ export default function CanchaEquipo({
                   cotizacionDestacada={cotizacionDestacada}
                   illustrationUrl={j.illustrationUrl}
                   illustrationVariant="player"
-                  etiqueta={j.rol}
+                  etiqueta={cartasEquipoTemporada ? undefined : j.rol}
+                  rankingCard={cartasEquipoTemporada}
+                  rankingCardTitle={
+                    cartasEquipoTemporada ? "EQUIPO IDEAL TEMP." : undefined
+                  }
+                  rankingPosition={
+                    cartasEquipoTemporada ? j.posicionTabla ?? undefined : undefined
+                  }
                   onClick={() =>
                     setCartaSeleccionada({
                       jugador: j,

@@ -372,6 +372,28 @@ body {
   font-size: 11.2cqw;
 }
 
+.carta-dt-ranking-equipo-temporada .carta-dt-etiqueta-ranking {
+  justify-content: center;
+  min-height: 11.2cqw;
+}
+
+.carta-dt-ranking-equipo-temporada .carta-dt-etiqueta-ranking-titulo-temporada {
+  flex: 0 1 auto;
+  font-size: 11.2cqw;
+  text-align: center;
+}
+
+.carta-dt-ranking-equipo-temporada .carta-dt-avatar-ilustracion-jugador {
+  left: 7%;
+  top: 7%;
+  width: 50%;
+  height: 43%;
+}
+
+.carta-dt-ranking-equipo-temporada .carta-dt-estadisticas-generales {
+  top: 61%;
+}
+
 .carta-dt-etiqueta-ranking-titulo-jugador {
   display: flex;
   flex-direction: column;

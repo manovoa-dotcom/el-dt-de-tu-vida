@@ -10,6 +10,7 @@ import NombreMiembro from "@/components/NombreMiembro";
 import { getDTAvatarUrl } from "@/lib/dt-avatars";
 import { getPlayerAvatarUrl } from "@/lib/player-avatars";
 import { formatearPuntos } from "@/lib/puntaje-dt";
+import { formatearFechaAR } from "@/lib/fecha";
 import { formatMemberDisplayName } from "@/lib/member-display-name";
 import { anularTarjeta, rehabilitarTarjeta } from "./actions";
 import type {
@@ -231,27 +232,29 @@ export default function RankingClient({
 
       {dtDelAnio && (
         <div className="mx-3 mt-3 flex justify-center">
-          <div className="w-full max-w-[280px]">
+          <div className="w-full max-w-[320px]">
             <CartaDT
               nombre={dtDelAnio.real_name}
               alias={dtDelAnio.alias}
               photoUrl={dtDelAnio.photo_url}
               puntos={dtDelAnio.total_points}
               posicion={1}
+              rankingPosition={1}
               fecha={1}
               fechaTexto="RANKING GENERAL"
-              footerTitle="DT DEL AÑO"
+              footerTitle="RANKING GENERAL"
               titulares={[]}
               suplente={null}
               items={medallasDTDelAnio}
-              medallaEquipoIdeal
+              sinMedalla
+              rankingCard
               illustrationUrl={ilustracionDTDelAnio}
               illustrationVariant={
                 ilustracionDTDelAnio === "/dt-avatars/charly-novoa.png"
                   ? "charly-dt"
                   : undefined
               }
-              etiqueta="DT DEL AÑO"
+              etiqueta="DT · TEMPORADA"
               onClick={() => setFichaDT(dtDelAnio.member_id)}
             />
           </div>
@@ -261,15 +264,20 @@ export default function RankingClient({
       {equipoIdealAnio.length > 0 ? (
         <div className="mx-auto mt-3 px-1">
           <CanchaEquipo
-            titulares={equipoIdealAnio.map((j) => ({
+            titulares={equipoIdealAnio.map((j, idx) => ({
               member_id: j.member_id,
               alias: j.alias,
               real_name: j.real_name,
               photo_url: j.photo_url,
               points: j.total_points,
+              integranteEquipoIdeal: true,
+              puntosTabla: j.total_points,
+              posicionTabla: idx + 1,
+              cantidadMedallasEquipoIdeal: j.estrellas,
               illustrationUrl: getPlayerAvatarUrl(j.alias),
             }))}
-            cartasEquipoIdeal
+            cartasEquipoDT
+            cartasEquipoTemporada
             footerTitle="RANKING GENERAL"
             maxWidth="100%"
           />
@@ -547,7 +555,7 @@ function getMedallasDTItems(medallas: DTRanking["medallas"]): ItemCartaDT[] {
       points: medallas.bronce,
       iconUrl: "/cards/medalla-bronce.png",
     },
-  ].filter((item) => item.points !== 0);
+  ];
 }
 
 function FichaDT({
@@ -607,9 +615,9 @@ function FichaDT({
           onClick={() => setVerHistorial((v) => !v)}
           className="rounded-xl border px-4 py-2 text-xs font-bold transition"
           style={{
-            borderColor: "var(--gold)",
-            color: "var(--gold)",
-            background: verHistorial ? "rgba(242,182,50,0.15)" : "transparent",
+            border: "none",
+            color: "#fff",
+            background: "var(--or)",
           }}
         >
           📅 Historial de equipos armados ({dt.equipos.length})
@@ -654,6 +662,11 @@ function EquipoHistorial({
   abierto: boolean;
   onToggle: () => void;
 }) {
+  const fechaInfo = formatearFechaAR(eq.kickoff_at);
+  const fechaTexto = `${String(fechaInfo.dia).padStart(2, "0")}/${String(
+    fechaInfo.mes + 1
+  ).padStart(2, "0")}/${fechaInfo.anio}`;
+
   return (
     <div
       className="mt-2 overflow-hidden rounded-2xl"
@@ -690,27 +703,35 @@ function EquipoHistorial({
       {abierto && (
         <div className="px-3 pb-3">
           {eq.titulares.length > 0 ? (
-            <CanchaEquipo
-              titulares={eq.titulares.map((j) => ({
-                member_id: j.member_id,
-                alias: j.alias,
-                real_name: j.real_name,
-                photo_url: j.photo_url,
-                points: j.points,
-              }))}
-              suplente={
-                eq.suplente
-                  ? {
-                      member_id: eq.suplente.member_id,
-                      alias: eq.suplente.alias,
-                      real_name: eq.suplente.real_name,
-                      photo_url: eq.suplente.photo_url,
-                      points: eq.suplente.points,
-                    }
-                  : null
-              }
-              suplentePuntosMitad
-            />
+            <div className="-mx-3">
+              <CanchaEquipo
+                titulares={eq.titulares.map((j) => ({
+                  member_id: j.member_id,
+                  alias: j.alias,
+                  real_name: j.real_name,
+                  photo_url: j.photo_url,
+                  points: j.points,
+                  illustrationUrl: getPlayerAvatarUrl(j.alias),
+                }))}
+                suplente={
+                  eq.suplente
+                    ? {
+                        member_id: eq.suplente.member_id,
+                        alias: eq.suplente.alias,
+                        real_name: eq.suplente.real_name,
+                        photo_url: eq.suplente.photo_url,
+                        points: eq.suplente.points,
+                        illustrationUrl: getPlayerAvatarUrl(eq.suplente.alias),
+                      }
+                    : null
+                }
+                suplentePuntosMitad
+                cartasEquipoDT
+                maxWidth="100%"
+                fecha={eq.match_number}
+                fechaTexto={fechaTexto}
+              />
+            </div>
           ) : (
             <div
               className="rounded-xl p-4 text-center text-xs"

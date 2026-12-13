@@ -37,6 +37,7 @@ type Props = {
   sinMedalla?: boolean;
   cotizacionDestacada?: boolean;
   rankingCard?: boolean;
+  rankingCardTitle?: string;
   illustrationUrl?: string | null;
   illustrationVariant?: "player" | "charly-dt";
   etiqueta?: string;
@@ -70,6 +71,7 @@ export default function CartaDT({
   sinMedalla = false,
   cotizacionDestacada = false,
   rankingCard = false,
+  rankingCardTitle,
   illustrationUrl,
   illustrationVariant,
   etiqueta,
@@ -106,6 +108,7 @@ export default function CartaDT({
     cantidadMedallasEquipoIdeal !== undefined;
   const mostrarCotizacionDestacada = mostrarTablaGeneral || cotizacionDestacada;
   const rankingPlayerCard = rankingCard && illustrationVariant === "player";
+  const rankingTitleCentered = rankingCardTitle !== undefined;
   const rankingPlayerCardDensity =
     !rankingPlayerCard || (items?.length ?? 0) < 6
       ? ""
@@ -138,7 +141,7 @@ export default function CartaDT({
       type="button"
       onClick={onClick}
       disabled={!onClick}
-      className={`carta-dt${rankingPlayerCard ? " carta-dt-ranking-jugador" : ""}${rankingPlayerCardDensity}`}
+      className={`carta-dt${rankingPlayerCard ? " carta-dt-ranking-jugador" : ""}${rankingTitleCentered ? " carta-dt-ranking-equipo-temporada" : ""}${rankingPlayerCardDensity}`}
       aria-label={ariaLabel}
       style={
         {
@@ -209,7 +212,7 @@ export default function CartaDT({
       )}
 
       <div
-        className={`absolute left-[42%] right-[11%] ${rankingPlayerCard ? "top-[34.5%]" : "top-[37%]"} z-10 text-right`}
+        className={`absolute left-[42%] right-[11%] ${rankingTitleCentered ? "top-[40%]" : rankingPlayerCard ? "top-[34.5%]" : "top-[37%]"} z-10 text-right`}
       >
         <div className="carta-dt-nombre">{nombre || "DT"}</div>
         <div className="carta-dt-alias">{alias}</div>
@@ -218,15 +221,17 @@ export default function CartaDT({
         )}
       </div>
 
-      {etiqueta && rankingCard && (
+      {(etiqueta || rankingCardTitle) && rankingCard && (
         <div
-          className={`absolute left-[11%] right-[11%] ${rankingPlayerCard ? "top-[44.5%]" : "top-[52%]"} z-10`}
+          className={`absolute left-[11%] right-[11%] ${rankingPlayerCard && !rankingTitleCentered ? "top-[44.5%]" : "top-[52%]"} z-10`}
         >
           <div className="carta-dt-etiqueta-ranking">
             <span
-              className={`carta-dt-etiqueta-ranking-titulo${rankingPlayerCard ? " carta-dt-etiqueta-ranking-titulo-jugador" : ""}`}
+              className={`carta-dt-etiqueta-ranking-titulo${rankingPlayerCard && !rankingTitleCentered ? " carta-dt-etiqueta-ranking-titulo-jugador" : ""}${rankingTitleCentered ? " carta-dt-etiqueta-ranking-titulo-temporada" : ""}`}
             >
-              {rankingPlayerCard ? (
+              {rankingTitleCentered ? (
+                rankingCardTitle
+              ) : rankingPlayerCard ? (
                 <>
                   <span>JUGADOR</span>
                   <small>TEMPORADA</small>
@@ -235,7 +240,7 @@ export default function CartaDT({
                 etiqueta
               )}
             </span>
-            {rankingPosition !== undefined && (
+            {!rankingTitleCentered && rankingPosition !== undefined && (
               <span className="carta-dt-etiqueta-ranking-puesto">
                 #{rankingPosition}
               </span>
@@ -292,8 +297,8 @@ export default function CartaDT({
         <div
           className="carta-dt-estadisticas-generales absolute left-[11%] right-[11%] z-10"
         >
-          <div><span>Ranking Grl.</span><b>{posicionTabla ? `#${posicionTabla}` : "—"}</b></div>
-          <div><span>Pts Ranking Grl.</span><b>{formatPoints(puntosTabla)}</b></div>
+          <div><span>Ranking General</span><b>{posicionTabla ? `#${posicionTabla}` : "—"}</b></div>
+          <div><span>Pts Ranking General</span><b>{formatPoints(puntosTabla)}</b></div>
           <div>
             <span className="flex items-center gap-[1cqw]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
