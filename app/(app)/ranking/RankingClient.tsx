@@ -711,6 +711,11 @@ function EquipoHistorial({
                   real_name: j.real_name,
                   photo_url: j.photo_url,
                   points: j.points,
+                  items: j.items.map((item) => ({
+                    label: item.label,
+                    points: item.points,
+                  })),
+                  integranteEquipoIdeal: j.integranteEquipoIdeal,
                   illustrationUrl: getPlayerAvatarUrl(j.alias),
                 }))}
                 suplente={
@@ -721,6 +726,12 @@ function EquipoHistorial({
                         real_name: eq.suplente.real_name,
                         photo_url: eq.suplente.photo_url,
                         points: eq.suplente.points,
+                        items: eq.suplente.items.map((item) => ({
+                          label: item.label,
+                          points: item.points,
+                        })),
+                        integranteEquipoIdeal:
+                          eq.suplente.integranteEquipoIdeal,
                         illustrationUrl: getPlayerAvatarUrl(eq.suplente.alias),
                       }
                     : null
@@ -866,6 +877,9 @@ function FichaJugador({
               <FechaHistorial
                 key={f.match_id}
                 fecha={f}
+                nombre={jugador.real_name}
+                alias={jugador.alias}
+                photoUrl={jugador.photo_url}
                 abierta={fechaAbierta === f.match_id}
                 onToggle={() =>
                   setFechaAbierta(
@@ -922,13 +936,24 @@ function FichaJugador({
 
 function FechaHistorial({
   fecha,
+  nombre,
+  alias,
+  photoUrl,
   abierta,
   onToggle,
 }: {
   fecha: ResultadoFechaJugador;
+  nombre: string;
+  alias: string;
+  photoUrl: string | null;
   abierta: boolean;
   onToggle: () => void;
 }) {
+  const fechaInfo = formatearFechaAR(fecha.kickoff_at);
+  const fechaTexto = `${String(fechaInfo.dia).padStart(2, "0")}/${String(
+    fechaInfo.mes + 1
+  ).padStart(2, "0")}/${fechaInfo.anio}`;
+
   return (
     <div
       className="mt-2 overflow-hidden rounded-2xl"
@@ -962,19 +987,24 @@ function FechaHistorial({
       </button>
 
       {abierta && (
-        <div className="space-y-1 px-3 pb-3">
-          {fecha.items.map((it, i) => (
-            <div
-              key={i}
-              className="flex items-center justify-between rounded-lg px-3 py-2"
-              style={{ background: "rgba(255,255,255,0.03)" }}
-            >
-              <span className="text-[11px]">{it.label}</span>
-              <span className="bebas text-base" style={{ color: "var(--gold)" }}>
-                +{it.points}
-              </span>
-            </div>
-          ))}
+        <div className="flex justify-center px-3 pb-3">
+          <div className="w-full max-w-[240px]">
+            <CartaDT
+              nombre={nombre}
+              alias={alias}
+              photoUrl={photoUrl}
+              puntos={fecha.points}
+              posicion={1}
+              fecha={fecha.match_number}
+              fechaTexto={fechaTexto}
+              titulares={[]}
+              suplente={null}
+              items={fecha.items}
+              medallaEquipoIdeal={fecha.integranteEquipoIdeal}
+              illustrationUrl={getPlayerAvatarUrl(alias)}
+              illustrationVariant="player"
+            />
+          </div>
         </div>
       )}
     </div>

@@ -16,6 +16,8 @@ export type JugadorEnFecha = {
   real_name: string;
   photo_url: string | null;
   points: number;
+  items: PuntosItemJugador[];
+  integranteEquipoIdeal: boolean;
 };
 
 export type EquipoDTFecha = {
@@ -53,6 +55,7 @@ export type ResultadoFechaJugador = {
   kickoff_at: string;
   points: number;
   items: PuntosItemJugador[];
+  integranteEquipoIdeal: boolean;
 };
 
 export type TarjetaDetalle = {
@@ -134,7 +137,7 @@ export default async function RankingPage() {
   // Partidos jugados/cerrados (con cupo)
   const { data: partidosFull } = await supabase
     .from("matches")
-    .select("id, number, cupo")
+    .select("id, number, kickoff_at, cupo")
     .eq("season_id", season.id)
     .in("status", ["jugada", "cerrada"])
     .order("number", { ascending: true });
@@ -285,17 +288,20 @@ export default async function RankingPage() {
   }
 
   const estrellasJugadorMap = new Map<string, number>();
+  const estrellasPorFecha = new Map<string, Set<string>>();
   for (const [mid, scores] of scoresPorFecha.entries()) {
     const cupo = cupoPorMatch.get(mid) ?? 10;
     const limite = Math.floor(cupo / 2);
     const ordenados = [...scores].sort((a, b) => b.points - a.points);
     const top = ordenados.slice(0, limite);
+    estrellasPorFecha.set(mid, new Set());
     for (const t of top) {
       if (t.points > 0) {
         estrellasJugadorMap.set(
           t.member_id,
           (estrellasJugadorMap.get(t.member_id) ?? 0) + 1
         );
+        estrellasPorFecha.get(mid)!.add(t.member_id);
       }
     }
   }
@@ -309,6 +315,31 @@ export default async function RankingPage() {
   const dtsCalculados = new Set<string>();
   const equiposPorDT = new Map<string, EquipoDTFecha[]>();
   const scoresJugadorPorMatch = new Map<string, Map<string, number>>();
+  const itemsPorFechaJugador = new Map<
+    string,
+    Map<string, PuntosItemJugador[]>
+  >();
+  const itemMetaPorId = new Map(
+    itemsList.map((item) => [
+      item.id,
+      { label: item.label, points: item.points },
+    ])
+  );
+  for (const win of itemWins) {
+    const item = itemMetaPorId.get(win.item_id);
+    if (!item) continue;
+    if (!itemsPorFechaJugador.has(win.match_id)) {
+      itemsPorFechaJugador.set(win.match_id, new Map());
+    }
+    const itemsJugador = itemsPorFechaJugador
+      .get(win.match_id)!
+      .get(win.member_id) ?? [];
+    itemsJugador.push({ label: item.label, points: item.points });
+    itemsPorFechaJugador
+      .get(win.match_id)!
+      .set(win.member_id, itemsJugador);
+  }
+
   for (const s of playerScores) {
     if (!scoresJugadorPorMatch.has(s.match_id)) {
       scoresJugadorPorMatch.set(s.match_id, new Map());
@@ -321,6 +352,16 @@ export default async function RankingPage() {
     if (!partido) continue;
 
     const puntosMap = scoresJugadorPorMatch.get(f.match_id) ?? new Map();
+    const cupo = cupoPorMatch.get(f.match_id) ?? 10;
+    const limiteEquipoIdeal = Math.floor(cupo / 2);
+    const equipoIdealFecha = new Set(
+      [...puntosMap.entries()]
+        .filter(([, points]) => points > 0)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, limiteEquipoIdeal)
+        .map(([memberId]) => memberId)
+    );
+    const itemsFecha = itemsPorFechaJugador.get(f.match_id) ?? new Map();
     const dtPuntos = calcularPuntajeDT(
       f.fantasy_picks.map((pick) => ({
         slot: pick.slot,
@@ -351,6 +392,8 @@ export default async function RankingPage() {
           real_name: mm?.real_name ?? "",
           photo_url: mm?.photo_url ?? null,
           points: puntosMap.get(p.member_id) ?? 0,
+          items: itemsFecha.get(p.member_id) ?? [],
+          integranteEquipoIdeal: equipoIdealFecha.has(p.member_id),
         };
       });
 
@@ -364,6 +407,8 @@ export default async function RankingPage() {
             real_name: mm?.real_name ?? "",
             photo_url: mm?.photo_url ?? null,
             points: puntosMap.get(suplentePick.member_id) ?? 0,
+            items: itemsFecha.get(suplentePick.member_id) ?? [],
+            integranteEquipoIdeal: equipoIdealFecha.has(suplentePick.member_id),
           };
         })()
       : null;
@@ -372,7 +417,7 @@ export default async function RankingPage() {
     equiposPorDT.get(f.dt_member_id)!.push({
       match_id: f.match_id,
       match_number: partido.number,
-      kickoff_at: "",
+      kickoff_at: partido.kickoff_at,
       points: dtPuntos,
       titulares,
       suplente,
@@ -499,9 +544,11 @@ export default async function RankingPage() {
         fechas.push({
           match_id: mid,
           match_number: p.number,
-          kickoff_at: "",
+          kickoff_at: p.kickoff_at,
           points: data.points,
           items: data.items,
+          integranteEquipoIdeal:
+            estrellasPorFecha.get(mid)?.has(m.id) ?? false,
         });
       }
       fechas.sort((a, b) => a.match_number - b.match_number);
