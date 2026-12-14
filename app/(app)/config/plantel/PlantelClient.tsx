@@ -25,6 +25,8 @@ export default function PlantelClient({ miembros }: { miembros: Miembro[] }) {
   const [cuentasSeleccionadas, setCuentasSeleccionadas] = useState<
     Record<string, string>
   >({});
+  const [cuentasAprobadasPorHistorial, setCuentasAprobadasPorHistorial] =
+    useState<Record<string, string>>({});
   const [historialPorSolicitud, setHistorialPorSolicitud] = useState<
     Record<string, string>
   >({});
@@ -52,6 +54,9 @@ export default function PlantelClient({ miembros }: { miembros: Miembro[] }) {
   const invitados = miembros.filter((m) => m.status === "invitado");
   const bajas = miembros.filter((m) => m.status === "baja");
   const pendientesVinculables = pendientes.filter((m) => m.user_id !== null);
+  const cuentasActivasVinculables = miembros.filter(
+    (m) => m.status === "activo" && m.role !== "admin" && m.user_id !== null
+  );
   const historialesVinculables = miembros.filter(
     (m) => m.status === "baja" || (m.status === "invitado" && m.user_id === null)
   );
@@ -195,24 +200,70 @@ export default function PlantelClient({ miembros }: { miembros: Miembro[] }) {
       {/* INVITADOS */}
       {invitados.length > 0 && (
         <Seccion titulo={`🎫 Invitados (${invitados.length})`} abierta={false}>
+          {cuentasActivasVinculables.length > 0 && (
+            <p className="px-4 pb-2 text-xs" style={{ color: "var(--dim)" }}>
+              Si ya aprobaste la cuenta de alguien que jugaba como invitado,
+              podés vincularla acá. La cuenta nueva debe estar vacía; el historial
+              del invitado se conserva.
+            </p>
+          )}
           {invitados.map((m) => (
-            <FilaInvitado
-              key={m.id}
-              m={m}
-              pending={isPending}
-              onGuardar={(alias, onOk) =>
-                ejecutar(
-                  () => renombrarInvitado(m.id, alias),
-                  () => {
-                    onOk();
-                    router.refresh();
+            <div key={m.id}>
+              <FilaInvitado
+                m={m}
+                pending={isPending}
+                onGuardar={(alias, onOk) =>
+                  ejecutar(
+                    () => renombrarInvitado(m.id, alias),
+                    () => {
+                      onOk();
+                      router.refresh();
+                    }
+                  )
+                }
+                onArchivar={() =>
+                  ejecutar(() => darDeBaja(m.id), () => router.refresh())
+                }
+              />
+              {cuentasActivasVinculables.length > 0 && (
+                <VincularHistorialAprobado
+                  invitado={m}
+                  cuentas={cuentasActivasVinculables}
+                  seleccionada={cuentasAprobadasPorHistorial[m.id] ?? ""}
+                  disabled={isPending}
+                  onSeleccionar={(cuentaId) =>
+                    setCuentasAprobadasPorHistorial((prev) => ({
+                      ...prev,
+                      [m.id]: cuentaId,
+                    }))
                   }
-                )
-              }
-              onArchivar={() =>
-                ejecutar(() => darDeBaja(m.id), () => router.refresh())
-              }
-            />
+                  onVincular={(cuentaId) => {
+                    const cuenta = cuentasActivasVinculables.find(
+                      (item) => item.id === cuentaId
+                    );
+                    if (!cuenta) return;
+                    if (
+                      !window.confirm(
+                        `¿Vincular la cuenta de ${cuenta.display_name} al historial de ${m.display_name}? Solo se quitará la membresía nueva si no tiene historial propio.`
+                      )
+                    ) {
+                      return;
+                    }
+                    ejecutar(
+                      () => vincularSolicitudConHistorial(m.id, cuenta.id),
+                      () => {
+                        setCuentasAprobadasPorHistorial((prev) => {
+                          const next = { ...prev };
+                          delete next[m.id];
+                          return next;
+                        });
+                        router.refresh();
+                      }
+                    );
+                  }}
+                />
+              )}
+            </div>
           ))}
         </Seccion>
       )}
@@ -450,6 +501,55 @@ function FilaInvitado({
         </form>
       )}
     </>
+  );
+}
+
+function VincularHistorialAprobado({
+  invitado,
+  cuentas,
+  seleccionada,
+  disabled,
+  onSeleccionar,
+  onVincular,
+}: {
+  invitado: Miembro;
+  cuentas: Miembro[];
+  seleccionada: string;
+  disabled: boolean;
+  onSeleccionar: (cuentaId: string) => void;
+  onVincular: (cuentaId: string) => void;
+}) {
+  return (
+    <div className="flex gap-2 px-4 pb-3">
+      <select
+        value={seleccionada}
+        onChange={(event) => onSeleccionar(event.target.value)}
+        disabled={disabled}
+        aria-label={`Cuenta aprobada para el historial de ${invitado.display_name}`}
+        className="min-w-0 flex-1 rounded-lg px-2 py-2 text-xs"
+        style={{
+          background: "var(--g2)",
+          color: "var(--tx)",
+          border: "1px solid rgba(255,255,255,0.12)",
+        }}
+      >
+        <option value="">Vincular con cuenta aprobada…</option>
+        {cuentas.map((cuenta) => (
+          <option key={cuenta.id} value={cuenta.id}>
+            {formatMemberDisplayName(cuenta.display_name, cuenta.real_name)}
+          </option>
+        ))}
+      </select>
+      <button
+        type="button"
+        disabled={disabled || !seleccionada}
+        onClick={() => onVincular(seleccionada)}
+        className="rounded-lg px-3 py-2 text-xs font-bold disabled:opacity-40"
+        style={{ background: "var(--or)", color: "#fff" }}
+      >
+        Vincular historial
+      </button>
+    </div>
   );
 }
 

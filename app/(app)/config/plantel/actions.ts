@@ -347,5 +347,6 @@ export async function vincularSolicitudConHistorial(
   revalidatePath("/inicio");
   revalidatePath("/ranking");
   revalidatePath("/convocatoria");
+  revalidatePath("/resultados");
   return { ok: true, message: "Cuenta vinculada; se conservó el historial del jugador" };
 }
