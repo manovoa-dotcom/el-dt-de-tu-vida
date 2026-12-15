@@ -1098,9 +1098,11 @@ function FilaConvocado({
   onToggleSuplente: () => void;
   bloqueado: boolean;
 }) {
+  const [mostrarDetalleCotizacion, setMostrarDetalleCotizacion] = useState(false);
+
   return (
     <div
-      className="flex items-center gap-3 px-4 py-2 transition-colors hover:bg-white/[0.035] lg:gap-4 lg:px-5 lg:py-3"
+      className={`flex ${mostrarDetalleCotizacion ? "items-start" : "items-center"} gap-3 px-4 py-2 transition-colors hover:bg-white/[0.035] lg:gap-4 lg:px-5 lg:py-3`}
       style={{
         borderBottom: "1px solid rgba(255,255,255,0.06)",
         background: c.is_me
@@ -1131,9 +1133,30 @@ function FilaConvocado({
           <span>Posición: <b style={{ color: "var(--tx)" }}>{c.posicion_tabla ? `#${c.posicion_tabla}` : "—"}</b></span>
           <span>Equipo ideal: <b style={{ color: "var(--gold)" }}>{c.medallas_equipo_ideal}</b></span>
         </div>
-        <div className="mt-0.5 text-[11px]" style={{ color: "var(--gold)" }}>
-          Cotización: <b>{c.valor}</b>
+        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px]" style={{ color: "var(--gold)" }}>
+          <span>
+            Cotización: <b>{c.valor.toLocaleString("es-AR")}</b>
+          </span>
+          <button
+            type="button"
+            aria-expanded={mostrarDetalleCotizacion}
+            aria-controls={
+              mostrarDetalleCotizacion ? `cotizacion-${c.member_id}` : undefined
+            }
+            aria-label={`Ver detalle de cotización de ${formatMemberDisplayName(c.alias, c.real_name)}`}
+            onClick={() => setMostrarDetalleCotizacion((visible) => !visible)}
+            className="rounded-md border px-1.5 py-0.5 text-xs font-semibold"
+            style={{
+              borderColor: "rgba(242,182,50,0.35)",
+              color: "var(--tx)",
+            }}
+          >
+            {mostrarDetalleCotizacion ? "Ocultar" : "Ver detalle"}
+          </button>
         </div>
+        {mostrarDetalleCotizacion && (
+          <PanelDetalleCotizacion c={c} id={`cotizacion-${c.member_id}`} />
+        )}
       </div>
       <button
         type="button"
@@ -1163,6 +1186,97 @@ function FilaConvocado({
       >
         S
       </button>
+    </div>
+  );
+}
+
+function PanelDetalleCotizacion({ c, id }: { c: Fila; id: string }) {
+  const detalle = c.cotizacion_detalle;
+  const moneda = (valor: number) => `$${valor.toLocaleString("es-AR")}`;
+
+  return (
+    <div
+      id={id}
+      role="region"
+      aria-label={`Desglose de cotización de ${formatMemberDisplayName(c.alias, c.real_name)}`}
+      className="mt-2 rounded-lg px-2.5 py-2 text-xs leading-relaxed"
+      style={{
+        background: "rgba(255,255,255,0.04)",
+        color: "var(--dim)",
+      }}
+    >
+      {!detalle ? (
+        <p>No se pudo cargar el detalle de esta cotización.</p>
+      ) : detalle.tipo === "inicio" ? (
+        <p>
+          Primera fecha de la temporada: parte del mínimo del grupo (
+          <b style={{ color: "var(--tx)" }}>{moneda(detalle.minimo)}</b>).
+        </p>
+      ) : detalle.tipo === "ausente" ? (
+        <>
+          <p>
+            No estuvo presente en la última fecha jugada (Fecha {detalle.fecha_anterior}).
+          </p>
+          {detalle.cotizacion_anterior !== null ? (
+            <p>
+              Se conserva la última cotización registrada:{" "}
+              <b style={{ color: "var(--tx)" }}>
+                {moneda(detalle.cotizacion_anterior)}
+              </b>
+              {detalle.fecha_cotizacion_anterior !== null
+                ? ` (Fecha ${detalle.fecha_cotizacion_anterior})`
+                : ""}
+              , respetando el mínimo del grupo de{" "}
+              <b style={{ color: "var(--tx)" }}>{moneda(detalle.minimo)}</b>.
+            </p>
+          ) : (
+            <p>
+              No tenía una cotización previa; se aplica el mínimo del grupo (
+              <b style={{ color: "var(--tx)" }}>{moneda(detalle.minimo)}</b>).
+            </p>
+          )}
+        </>
+      ) : (
+        <>
+          <p>Fecha {detalle.fecha_anterior}: estuvo presente.</p>
+          <p>
+            Presentismo:{" "}
+            <b style={{ color: "var(--tx)" }}>
+              +{moneda(detalle.valor_presentismo)}
+            </b>
+          </p>
+          <p>
+            Selecciones de DTs: {detalle.selecciones_dt} ×{" "}
+            {moneda(detalle.valor_por_seleccion)} ={" "}
+            <b style={{ color: "var(--tx)" }}>
+              +{moneda(detalle.selecciones_dt * detalle.valor_por_seleccion)}
+            </b>
+          </p>
+          <p>
+            Equipo Ideal de la Fecha {detalle.fecha_anterior}:{" "}
+            <b style={{ color: "var(--tx)" }}>
+              {detalle.equipo_ideal
+                ? `+${moneda(detalle.valor_equipo_ideal)}`
+                : "sin bonificación"}
+            </b>
+          </p>
+          <p>
+            Suma antes del mínimo:{" "}
+            <b style={{ color: "var(--tx)" }}>{moneda(detalle.subtotal)}</b>
+          </p>
+          {detalle.subtotal < detalle.minimo && (
+            <p>
+              Se aplica el mínimo del grupo:{" "}
+              <b style={{ color: "var(--tx)" }}>{moneda(detalle.minimo)}</b>.
+            </p>
+          )}
+        </>
+      )}
+      <p>La posición en la tabla general no modifica esta cotización.</p>
+      <p className="mt-1">
+        Cotización actual:{" "}
+        <b style={{ color: "var(--gold)" }}>{moneda(c.valor)}</b>
+      </p>
     </div>
   );
 }

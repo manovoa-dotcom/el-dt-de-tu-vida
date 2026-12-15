@@ -10,6 +10,7 @@ export type Fila = {
   real_name: string | null;
   photo_url: string | null;
   valor: number;
+  cotizacion_detalle: DetalleCotizacion | null;
   tieneCuenta: boolean;
   is_me: boolean;
   is_invitado: boolean;
@@ -20,6 +21,27 @@ export type Fila = {
   posicion_tabla: number | null;
   medallas_equipo_ideal: number;
 };
+
+export type DetalleCotizacion =
+  | { tipo: "inicio"; minimo: number }
+  | {
+      tipo: "ausente";
+      minimo: number;
+      fecha_anterior: number;
+      cotizacion_anterior: number | null;
+      fecha_cotizacion_anterior: number | null;
+    }
+  | {
+      tipo: "presente";
+      minimo: number;
+      fecha_anterior: number;
+      valor_presentismo: number;
+      selecciones_dt: number;
+      valor_por_seleccion: number;
+      equipo_ideal: boolean;
+      valor_equipo_ideal: number;
+      subtotal: number;
+    };
 
 export type MiPick = { member_id: string; slot: "titular" | "suplente" };
 
@@ -72,7 +94,7 @@ export default async function ConvocatoriaPage() {
 
   const { data: grupo, error: errorGrupo } = await supabase
     .from("groups")
-    .select("presentismo_value")
+    .select("presentismo_value, dt_pick_value, equipo_ideal_value")
     .eq("id", membership.group_id)
     .maybeSingle();
 
@@ -89,6 +111,9 @@ export default async function ConvocatoriaPage() {
   }
 
   const valorMinimo = grupo.presentismo_value;
+  const valorPresentismo = grupo.presentismo_value ?? 0;
+  const valorPorSeleccionDt = grupo.dt_pick_value ?? 0;
+  const valorEquipoIdeal = grupo.equipo_ideal_value ?? 0;
 
   // Todos los miembros del grupo (activos + invitados)
   const { data: miembrosRaw } = await supabase
@@ -134,7 +159,7 @@ export default async function ConvocatoriaPage() {
 
   // ─── Racha de ausencias ───
   // Traer todos los partidos anteriores de la temporada (jugados o cerrados)
-  const { data: partidosAnteriores } = await supabase
+  const { data: partidosAnteriores, error: errorPartidosAnteriores } = await supabase
     .from("matches")
     .select("id, number, cupo")
     .eq("season_id", partido.season_id)
@@ -142,21 +167,29 @@ export default async function ConvocatoriaPage() {
     .in("status", ["jugada", "cerrada"])
     .order("number", { ascending: false });
 
+  if (errorPartidosAnteriores) {
+    console.error("Error cargando partidos anteriores para cotizaciones:", errorPartidosAnteriores);
+  }
+
   const partidosIds = (partidosAnteriores ?? []).map((p) => p.id);
 
-  const [{ data: itemsTabla }, { data: puntosPorFecha }, { data: itemsGanados }, { data: tarjetasRaw }, { data: miembrosTabla }] = await Promise.all([
+  const [{ data: itemsTabla }, { data: puntosPorFecha, error: errorPuntosPorFecha }, { data: itemsGanados }, { data: tarjetasRaw }, { data: miembrosTabla }] = await Promise.all([
     supabase.from("items").select("id, points").eq("group_id", membership.group_id),
     partidosIds.length > 0
       ? supabase.from("player_scores").select("member_id, match_id, points").in("match_id", partidosIds)
-      : Promise.resolve({ data: [] as { member_id: string; match_id: string; points: number }[] }),
+      : Promise.resolve({ data: [] as { member_id: string; match_id: string; points: number }[], error: null }),
     partidosIds.length > 0
       ? supabase.from("match_item_wins").select("member_id, item_id").in("match_id", partidosIds)
-      : Promise.resolve({ data: [] as { member_id: string; item_id: string }[] }),
+      : Promise.resolve({ data: [] as { member_id: string; item_id: string }[], error: null }),
     partidosIds.length > 0
       ? supabase.from("cards").select("member_id, annulled").in("match_id", partidosIds)
-      : Promise.resolve({ data: [] as { member_id: string; annulled: boolean }[] }),
+      : Promise.resolve({ data: [] as { member_id: string; annulled: boolean }[], error: null }),
     supabase.from("group_members").select("id, display_name").eq("group_id", membership.group_id).in("status", ["activo", "invitado", "suspendido"]),
   ]);
+
+  if (errorPuntosPorFecha) {
+    console.error("Error cargando puntajes para el desglose de cotizaciones:", errorPuntosPorFecha);
+  }
 
   const puntosItemPorId = new Map((itemsTabla ?? []).map((item) => [item.id, item.points]));
   const puntosTablaPorMiembro = new Map<string, number>();
@@ -203,12 +236,141 @@ export default async function ConvocatoriaPage() {
   );
 
   let asistenciasHistorico: { match_id: string; member_id: string; status: string }[] = [];
+  let errorAsistenciasHistorico: Error | null = null;
   if (partidosIds.length > 0) {
-    const { data: hist } = await supabase
+    const { data: hist, error } = await supabase
       .from("attendance")
       .select("match_id, member_id, status")
       .in("match_id", partidosIds);
-    asistenciasHistorico = hist ?? [];
+    if (error) {
+      errorAsistenciasHistorico = error;
+      console.error("Error cargando asistencias para el desglose de cotizaciones:", error);
+    } else {
+      asistenciasHistorico = hist ?? [];
+    }
+  }
+
+  const partidoAnterior = partidosAnteriores?.[0] ?? null;
+  let picksPartidoAnterior: { member_id: string }[] = [];
+  let valoresHistoricos: { member_id: string; match_number: number; value: number }[] = [];
+  let errorDetalleCotizacion: Error | null = null;
+
+  if (partidoAnterior) {
+    const [
+      { data: equiposAnteriores, error: errorEquiposAnteriores },
+      { data: valoresAnteriores, error: errorValoresAnteriores },
+    ] = await Promise.all([
+      supabase
+        .from("fantasy_teams")
+        .select("fantasy_picks(member_id)")
+        .eq("match_id", partidoAnterior.id),
+      supabase
+        .from("market_values")
+        .select("member_id, match_number, value")
+        .eq("season_id", partido.season_id)
+        .lt("match_number", partido.number)
+        .order("match_number", { ascending: false }),
+    ]);
+
+    if (errorEquiposAnteriores) {
+      errorDetalleCotizacion = errorEquiposAnteriores;
+      console.error("Error cargando equipos para el desglose de cotizaciones:", errorEquiposAnteriores);
+    } else {
+      picksPartidoAnterior = (equiposAnteriores ?? []).flatMap(
+        (equipo) => equipo.fantasy_picks ?? []
+      );
+    }
+
+    if (errorValoresAnteriores) {
+      errorDetalleCotizacion = errorValoresAnteriores;
+      console.error("Error cargando cotizaciones anteriores:", errorValoresAnteriores);
+    } else {
+      valoresHistoricos = valoresAnteriores ?? [];
+    }
+  }
+
+  const detalleDisponible =
+    !errorPartidosAnteriores &&
+    !errorPuntosPorFecha &&
+    !errorAsistenciasHistorico &&
+    !errorDetalleCotizacion;
+
+  const estadoAsistenciaHistorico = new Map(
+    asistenciasHistorico.map((asistencia) => [
+      `${asistencia.match_id}:${asistencia.member_id}`,
+      asistencia.status,
+    ])
+  );
+  const partidosPorNumero = new Map(
+    (partidosAnteriores ?? []).map((anterior) => [anterior.number, anterior])
+  );
+  const seleccionesPorJugador = new Map<string, number>();
+  for (const pick of picksPartidoAnterior) {
+    seleccionesPorJugador.set(
+      pick.member_id,
+      (seleccionesPorJugador.get(pick.member_id) ?? 0) + 1
+    );
+  }
+
+  function calcularDetalleCotizacion(memberId: string): DetalleCotizacion | null {
+    if (!detalleDisponible) return null;
+
+    const minimo = valorMinimo;
+    if (!partidoAnterior) return { tipo: "inicio", minimo };
+
+    const estuvoPresente =
+      estadoAsistenciaHistorico.get(`${partidoAnterior.id}:${memberId}`) === "presente";
+
+    if (!estuvoPresente) {
+      const valoresDelJugador = valoresHistoricos.filter(
+        (valor) => valor.member_id === memberId
+      );
+      const ultimaCotizacionTrasAsistencia = valoresDelJugador.find((valor) => {
+        const partidoAsistido = partidosPorNumero.get(valor.match_number - 1);
+        return (
+          partidoAsistido !== undefined &&
+          estadoAsistenciaHistorico.get(`${partidoAsistido.id}:${memberId}`) === "presente"
+        );
+      });
+      const cotizacionAnterior =
+        ultimaCotizacionTrasAsistencia ?? valoresDelJugador[0] ?? null;
+
+      return {
+        tipo: "ausente",
+        minimo,
+        fecha_anterior: partidoAnterior.number,
+        cotizacion_anterior: cotizacionAnterior?.value ?? null,
+        fecha_cotizacion_anterior: cotizacionAnterior?.match_number ?? null,
+      };
+    }
+
+    const puntajesAnteriores = puntosDeFecha.get(partidoAnterior.id) ?? [];
+    const limiteEquipoIdeal = Math.floor(partidoAnterior.cupo / 2);
+    const jugadoresEquipoIdeal = new Set(
+      [...puntajesAnteriores]
+        .sort((a, b) => b.points - a.points)
+        .slice(0, limiteEquipoIdeal)
+        .map((jugador) => jugador.member_id)
+    );
+    const equipoIdeal = jugadoresEquipoIdeal.has(memberId);
+    const seleccionesDt = seleccionesPorJugador.get(memberId) ?? 0;
+    const valorEquipoIdealAplicado = equipoIdeal ? valorEquipoIdeal : 0;
+    const subtotal =
+      valorPresentismo +
+      seleccionesDt * valorPorSeleccionDt +
+      valorEquipoIdealAplicado;
+
+    return {
+      tipo: "presente",
+      minimo,
+      fecha_anterior: partidoAnterior.number,
+      valor_presentismo: valorPresentismo,
+      selecciones_dt: seleccionesDt,
+      valor_por_seleccion: valorPorSeleccionDt,
+      equipo_ideal: equipoIdeal,
+      valor_equipo_ideal: valorEquipoIdeal,
+      subtotal,
+    };
   }
 
   // Para cada miembro: contar cuántas fechas seguidas no se anotó
@@ -261,6 +423,7 @@ export default async function ConvocatoriaPage() {
       real_name: perfil?.real_name ?? null,
       photo_url: perfil?.photo_url ?? null,
       valor: Math.max(valoresMap.get(m.id) ?? valorMinimo, valorMinimo),
+      cotizacion_detalle: calcularDetalleCotizacion(m.id),
       tieneCuenta: m.user_id !== null,
       is_me: m.id === membership.id,
       is_invitado: m.status === "invitado",
