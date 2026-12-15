@@ -1,5 +1,16 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Email notifications
+
+Every push notification is also sent to the same active accounts by email. Configure these server-side environment variables in the deployment:
+
+- `RESEND_API_KEY`: API key from Resend.
+- `RESEND_FROM_EMAIL`: sender address on a domain verified with Resend, for example `El DT de tu vida <avisos@your-verified-domain.com>`.
+- `SUPABASE_SERVICE_ROLE_KEY`: used server-side to look up account email addresses.
+- `NEXT_PUBLIC_APP_URL` (optional): production app URL used in email links. Defaults to `https://el-dt-de-tu-vida.vercel.app`.
+
+Never expose or commit `RESEND_API_KEY` or `SUPABASE_SERVICE_ROLE_KEY`. Email delivery runs in production; errors are reported in the server logs.
+
 ## Getting Started
 
 First, run the development server:

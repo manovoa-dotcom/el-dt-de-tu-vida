@@ -46,8 +46,8 @@ export default function BotonAvisar({ matchId }: { matchId: string }) {
               Avisar que abrió la convocatoria
             </div>
             <p className="mt-1 text-xs" style={{ color: "var(--dim)" }}>
-              Envía una notificación push a todos los miembros activos para que
-              se anoten al partido.
+              Envía una notificación push y un correo a todos los miembros
+              activos para que se anoten al partido.
             </p>
           </div>
         </div>

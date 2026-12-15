@@ -1,6 +1,8 @@
 import webpush from "web-push";
+import { Resend } from "resend";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "./supabase/server";
+import { createAdminClient } from "./supabase/admin";
 
 // ⚠️ Valores hardcodeados para evitar problemas con la carga de env vars en Vercel
 const VAPID_PUBLIC_KEY =
@@ -16,6 +18,70 @@ type PushPayload = {
   body: string;
   url?: string;
 };
+
+async function enviarNotificacionPorCorreo(
+  userIds: string[],
+  payload: PushPayload
+) {
+  const ids = [...new Set(userIds.filter(Boolean))];
+  if (ids.length === 0) return;
+
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.RESEND_FROM_EMAIL;
+  if (!apiKey || !from) {
+    console.error(
+      "[EMAIL] No se enviaron notificaciones: faltan RESEND_API_KEY o RESEND_FROM_EMAIL"
+    );
+    return;
+  }
+
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    console.error(
+      "[EMAIL] No se enviaron notificaciones: faltan NEXT_PUBLIC_SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY"
+    );
+    return;
+  }
+
+  const resend = new Resend(apiKey);
+  const admin = createAdminClient();
+  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "https://el-dt-de-tu-vida.vercel.app";
+  const path = payload.url?.startsWith("/") ? payload.url : "/inicio";
+  const link = new URL(path, appUrl).toString();
+
+  const deliveries = await Promise.allSettled(
+    ids.map(async (userId) => {
+      const { data, error } = await admin.auth.admin.getUserById(userId);
+      if (error) {
+        throw new Error(`No se pudo obtener la cuenta: ${error.message}`);
+      }
+
+      const email = data.user?.email;
+      if (!email) {
+        console.warn(`[EMAIL] La cuenta ${userId} no tiene correo; se omite`);
+        return;
+      }
+
+      const { error: sendError } = await resend.emails.send({
+        from,
+        to: email,
+        subject: payload.title,
+        text: `${payload.body}\n\nAbrir en El DT de tu vida: ${link}`,
+      });
+      if (sendError) {
+        throw new Error(sendError.message);
+      }
+    })
+  );
+
+  deliveries.forEach((delivery, index) => {
+    if (delivery.status === "rejected") {
+      console.error(
+        `[EMAIL] Error enviando notificación a la cuenta ${ids[index]}:`,
+        delivery.reason
+      );
+    }
+  });
+}
 
 export async function enviarNotificacion(
   userIds: string[],
@@ -50,6 +116,10 @@ export async function enviarNotificacionConCliente(
 
   if (userIds.length === 0) return;
 
+  const emailDelivery = enviarNotificacionPorCorreo(userIds, payload).catch((error) => {
+    console.error("[EMAIL] Error general enviando notificaciones:", error);
+  });
+
   const { data: subs, error: errSubs } = await supabase.rpc(
     "get_push_subs_for_users",
     { p_user_ids: userIds }
@@ -57,6 +127,7 @@ export async function enviarNotificacionConCliente(
 
   if (errSubs) {
     console.error("[PUSH] Error leyendo suscripciones:", errSubs);
+    await emailDelivery;
     return;
   }
 
@@ -64,6 +135,7 @@ export async function enviarNotificacionConCliente(
 
   if (!subs || subs.length === 0) {
     console.log("[PUSH] No hay suscripciones para esos usuarios");
+    await emailDelivery;
     return;
   }
 
@@ -97,7 +169,7 @@ export async function enviarNotificacionConCliente(
         })
   );
 
-  await Promise.allSettled(promesas);
+  await Promise.all([Promise.allSettled(promesas), emailDelivery]);
   console.log("[PUSH] Envío terminado");
 }
 
