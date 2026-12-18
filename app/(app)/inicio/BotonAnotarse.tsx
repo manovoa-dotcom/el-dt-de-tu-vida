@@ -156,15 +156,19 @@ function CartaColeccionable({ carta }: { carta: CartaMaestro }) {
             alt={`Carta coleccionable de ${carta.nombre}`}
             className="block w-full rounded-xl"
           />
-          <a
-            href={carta.pdf}
-            download={`${carta.id}.pdf`}
-            onClick={() => dialogRef.current?.close()}
-            className="mt-3 flex w-full justify-center rounded-lg px-4 py-3 text-sm font-bold no-underline"
-            style={{ background: "var(--gold)", color: "var(--g0)" }}
-          >
-            Descargar carta en PDF
-          </a>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {(["png", "pdf"] as const).map((formato) => (
+              <a
+                key={formato}
+                href={`/api/cards/maestros/${carta.id}?formato=${formato}`}
+                onClick={() => dialogRef.current?.close()}
+                className="flex min-h-11 items-center justify-center rounded-lg px-3 py-2 text-center text-xs font-bold no-underline"
+                style={{ background: "var(--gold)", color: "var(--g0)" }}
+              >
+                Descargar {formato === "png" ? "imagen" : "PDF"}
+              </a>
+            ))}
+          </div>
         </div>
       </dialog>
     </>
