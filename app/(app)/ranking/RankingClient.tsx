@@ -95,127 +95,99 @@ export default function RankingClient({
     ? getDTAvatarUrl(dtDelAnio.alias)
     : null;
 
-  return (
-    <div>
-      <div
-        className="mx-3 mt-3 flex gap-1 rounded-xl p-1"
-        style={{ background: "var(--g1)" }}
-      >
-        <TabBtn activo={tab === "dt"} onClick={() => setTab("dt")}>
-          Posiciones DT del torneo
-        </TabBtn>
-        <TabBtn activo={tab === "jugadores"} onClick={() => setTab("jugadores")}>
-          Posiciones Jugadores del torneo
-        </TabBtn>
+  const columnaDT = (
+    <>
+      <div className="bebas mt-4 px-4 text-xl tracking-wider">
+        TABLA GENERAL · DT
       </div>
-
-      <div className="mx-3 mt-3">
-        <Link
-          href="/ranking/coleccion"
-          className="flex items-center justify-between rounded-xl px-4 py-3 text-sm font-bold no-underline"
-          style={{
-            background: "rgba(242,182,50,0.12)",
-            border: "1px solid rgba(242,182,50,0.28)",
-            color: "var(--gold)",
-          }}
-        >
-          <span>🗂️ Colección de cartas</span>
-          <span aria-hidden="true">→</span>
-        </Link>
-      </div>
-
-      {tab === "dt" && (
-        <>
-          <div className="bebas mt-4 px-4 text-xl tracking-wider">
-            TABLA GENERAL · DT
-          </div>
-          <p className="px-4 text-[11px]" style={{ color: "var(--dim)" }}>
-            Toca un DT para ver el historial de equipos armados
-          </p>
-          <div className="mt-1">
-            {rankingDT.map((d, idx) => (
-              <FilaDT
-                key={d.member_id}
-                dt={d}
-                posicion={idx + 1}
-                onClick={() => setFichaDT(d.member_id)}
-              />
-            ))}
-            {rankingDT.length === 0 && (
-              <p
-                className="px-4 py-6 text-center text-xs"
-                style={{ color: "var(--dim)" }}
-              >
-                Todavía no hay DTs.
-              </p>
-            )}
-          </div>
-          <div
-            className="mx-3 mt-3 rounded-xl p-3 text-[11px]"
-            style={{
-              background: "rgba(242,182,50,0.08)",
-              borderLeft: "3px solid var(--gold)",
-              color: "var(--dim)",
-            }}
+      <p className="px-4 text-[11px]" style={{ color: "var(--dim)" }}>
+        Toca un DT para ver el historial de equipos armados
+      </p>
+      <div className="mt-1">
+        {rankingDT.map((d, idx) => (
+          <FilaDT
+            key={d.member_id}
+            dt={d}
+            posicion={idx + 1}
+            onClick={() => setFichaDT(d.member_id)}
+          />
+        ))}
+        {rankingDT.length === 0 && (
+          <p
+            className="px-4 py-6 text-center text-xs"
+            style={{ color: "var(--dim)" }}
           >
-            Sin desempate: si dos DTs terminan igualados, quedan igualados en la
-            tabla.
-          </div>
-        </>
-      )}
-
-      {tab === "jugadores" && (
-        <>
-          <div className="bebas mt-4 px-4 text-xl tracking-wider">
-            TABLA GENERAL · JUGADORES
-          </div>
-          <p className="px-4 text-[11px]" style={{ color: "var(--dim)" }}>
-            Toca un jugador para ver su ficha con desglose por ítem
+            Todavía no hay DTs.
           </p>
+        )}
+      </div>
+      <div
+        className="mx-3 mt-3 rounded-xl p-3 text-[11px]"
+        style={{
+          background: "rgba(242,182,50,0.08)",
+          borderLeft: "3px solid var(--gold)",
+          color: "var(--dim)",
+        }}
+      >
+        Sin desempate: si dos DTs terminan igualados, quedan igualados en la
+        tabla.
+      </div>
+    </>
+  );
 
-          <div className="mt-3 px-3">
-            <div className="flex flex-wrap gap-1.5">
-              <ChipActivo
-                activo={filtroItem === ""}
-                onClick={() => setFiltroItem("")}
-              >
-                Todos
-              </ChipActivo>
-              {items.map((it) => (
-                <ChipActivo
-                  key={it.key}
-                  activo={filtroItem === it.key}
-                  onClick={() => setFiltroItem(it.key)}
-                >
-                  {it.label}
-                </ChipActivo>
-              ))}
-            </div>
-          </div>
+  const columnaJugadores = (
+    <>
+      <div className="bebas mt-4 px-4 text-xl tracking-wider">
+        TABLA GENERAL · JUGADORES
+      </div>
+      <p className="px-4 text-[11px]" style={{ color: "var(--dim)" }}>
+        Toca un jugador para ver su ficha con desglose por ítem
+      </p>
+      <div className="mt-3 px-3">
+        <div className="flex flex-wrap gap-1.5">
+          <ChipActivo
+            activo={filtroItem === ""}
+            onClick={() => setFiltroItem("")}
+          >
+            Todos
+          </ChipActivo>
+          {items.map((it) => (
+            <ChipActivo
+              key={it.key}
+              activo={filtroItem === it.key}
+              onClick={() => setFiltroItem(it.key)}
+            >
+              {it.label}
+            </ChipActivo>
+          ))}
+        </div>
+      </div>
 
-          <div className="mt-2">
-            {jugadoresFiltrados.map((j, idx) => (
-              <FilaJugador
-                key={j.member_id}
-                jugador={j}
-                posicion={idx + 1}
-                filtroItem={filtroItem}
-                onClick={() => setFichaJugador(j.member_id)}
-              />
-            ))}
-            {jugadoresFiltrados.length === 0 && (
-              <p
-                className="px-4 py-6 text-center text-xs"
-                style={{ color: "var(--dim)" }}
-              >
-                Nadie sumó este ítem todavía.
-              </p>
-            )}
-          </div>
-        </>
-      )}
+      <div className="mt-2">
+        {jugadoresFiltrados.map((j, idx) => (
+          <FilaJugador
+            key={j.member_id}
+            jugador={j}
+            posicion={idx + 1}
+            filtroItem={filtroItem}
+            onClick={() => setFichaJugador(j.member_id)}
+          />
+        ))}
+        {jugadoresFiltrados.length === 0 && (
+          <p
+            className="px-4 py-6 text-center text-xs"
+            style={{ color: "var(--dim)" }}
+          >
+            Nadie sumó este ítem todavía.
+          </p>
+        )}
+      </div>
+    </>
+  );
 
-      <div className="bebas mt-8 px-4 text-xl tracking-wider">
+  const columnaEquipoIdeal = (
+    <>
+      <div className="bebas mt-8 px-4 text-xl tracking-wider xl:mt-4">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/cards/medalla-equipo-ideal.png"
@@ -290,6 +262,81 @@ export default function RankingClient({
           Todavía no hay puntajes acumulados.
         </div>
       )}
+    </>
+  );
+
+  const enlaceColeccion = (
+    <div className="mx-3 mt-3">
+      <Link
+        href="/ranking/coleccion"
+        className="flex items-center justify-between rounded-xl px-4 py-3 text-sm font-bold no-underline"
+        style={{
+          background: "rgba(242,182,50,0.12)",
+          border: "1px solid rgba(242,182,50,0.28)",
+          color: "var(--gold)",
+        }}
+      >
+        <span>🗂️ Colección de cartas</span>
+        <span aria-hidden="true">→</span>
+      </Link>
+    </div>
+  );
+
+  return (
+    <div>
+      <div className="xl:hidden">
+        <div
+          className="mx-3 mt-3 flex gap-1 rounded-xl p-1"
+          style={{ background: "var(--g1)" }}
+        >
+          <TabBtn activo={tab === "dt"} onClick={() => setTab("dt")}>
+            Posiciones DT del torneo
+          </TabBtn>
+          <TabBtn
+            activo={tab === "jugadores"}
+            onClick={() => setTab("jugadores")}
+          >
+            Posiciones Jugadores del torneo
+          </TabBtn>
+        </div>
+        {enlaceColeccion}
+        {tab === "dt" && columnaDT}
+        {tab === "jugadores" && columnaJugadores}
+        {columnaEquipoIdeal}
+      </div>
+
+      <div className="hidden xl:block">
+        {enlaceColeccion}
+        <div className="mx-auto mt-4 grid grid-cols-[minmax(0,0.9fr)_minmax(0,0.9fr)_minmax(360px,1.15fr)] items-start gap-4 px-3">
+          <section
+            className="min-w-0 overflow-hidden rounded-2xl border"
+            style={{
+              background: "var(--g1)",
+              borderColor: "rgba(255,255,255,0.1)",
+            }}
+          >
+            {columnaDT}
+          </section>
+          <section
+            className="min-w-0 overflow-hidden rounded-2xl border"
+            style={{
+              background: "var(--g1)",
+              borderColor: "rgba(255,255,255,0.1)",
+            }}
+          >
+            {columnaJugadores}
+          </section>
+          <section
+            className="min-w-0 overflow-hidden rounded-2xl border"
+            style={{
+              background: "var(--g1)",
+              borderColor: "rgba(255,255,255,0.1)",
+            }}
+          >
+            {columnaEquipoIdeal}
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

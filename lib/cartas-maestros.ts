@@ -7,28 +7,52 @@ export type CartaMaestro = {
 
 export const CARTAS_MAESTROS: CartaMaestro[] = [
   {
-    id: "basile",
-    nombre: "Alfio Coco Basile",
-    imagen: "/cards/dt-argentinos/Basile.png",
-    pdf: "/cards/dt-argentinos/Basile.pdf",
+    id: "alfaro-2",
+    nombre: "Gustavo Alfaro",
+    imagen: "/cards/maestros/Frases alfaro 2.png",
+    pdf: "/cards/maestros/Frases alfaro 2.pdf",
   },
   {
-    id: "lombardi",
-    nombre: "Ricardo Caruso Lombardi",
-    imagen: "/cards/dt-argentinos/Lombardi.png",
-    pdf: "/cards/dt-argentinos/Lombardi.pdf",
+    id: "alfaro-5",
+    nombre: "Gustavo Alfaro",
+    imagen: "/cards/maestros/Frases alfaro 5.png",
+    pdf: "/cards/maestros/Frases alfaro 5.pdf",
   },
   {
-    id: "menotti",
-    nombre: "César Luis Menotti",
-    imagen: "/cards/dt-argentinos/menotti.png",
-    pdf: "/cards/dt-argentinos/menotti.pdf",
-  },
-  {
-    id: "veira",
+    id: "bambino-1",
     nombre: "Bambino Veira",
-    imagen: "/cards/dt-argentinos/veira.png",
-    pdf: "/cards/dt-argentinos/Veira.pdf",
+    imagen: "/cards/maestros/Frases Bambino 1.png",
+    pdf: "/cards/maestros/Frases Bambino 1.pdf",
+  },
+  {
+    id: "bambino-6",
+    nombre: "Bambino Veira",
+    imagen: "/cards/maestros/Frases Bambino 6.png",
+    pdf: "/cards/maestros/Frases Bambino 6.pdf",
+  },
+  {
+    id: "cappa-3",
+    nombre: "Ángel Cappa",
+    imagen: "/cards/maestros/Frases Cappa 3.png",
+    pdf: "/cards/maestros/Frases Cappa 3.pdf",
+  },
+  {
+    id: "cappa-8",
+    nombre: "Ángel Cappa",
+    imagen: "/cards/maestros/Frases Cappa 8.png",
+    pdf: "/cards/maestros/Frases Cappa 8.pdf",
+  },
+  {
+    id: "caruso-4",
+    nombre: "Ricardo Caruso Lombardi",
+    imagen: "/cards/maestros/Frases Caruso 4.png",
+    pdf: "/cards/maestros/Frases Caruso 4.pdf",
+  },
+  {
+    id: "caruso-7",
+    nombre: "Ricardo Caruso Lombardi",
+    imagen: "/cards/maestros/Frases Caruso 7.png",
+    pdf: "/cards/maestros/Frases Caruso 7.pdf",
   },
 ];
 
