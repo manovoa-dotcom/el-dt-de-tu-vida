@@ -115,12 +115,82 @@ export default function BotonAnotarse({
 
 function CartaColeccionable({ carta }: { carta: CartaMaestro }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
+  const [pdfLoading, setPdfLoading] = useState(false);
+  const [pdfPreparationFailed, setPdfPreparationFailed] = useState(false);
+  const [pdfMessage, setPdfMessage] = useState<string | null>(null);
+
+  async function prepararPdf() {
+    if (pdfFile || pdfLoading) return;
+
+    setPdfLoading(true);
+    setPdfPreparationFailed(false);
+    setPdfMessage(null);
+    try {
+      const response = await fetch(
+        `/api/cards/maestros/${carta.id}?formato=pdf`,
+      );
+      if (!response.ok) {
+        throw new Error(`La descarga respondió con estado ${response.status}`);
+      }
+
+      const blob = await response.blob();
+      setPdfFile(new File([blob], `${carta.id}.pdf`, { type: "application/pdf" }));
+    } catch (error) {
+      console.error("No se pudo preparar el PDF de la carta:", error);
+      setPdfPreparationFailed(true);
+      setPdfMessage("No se pudo preparar el PDF. Tocá para volver a intentar.");
+    } finally {
+      setPdfLoading(false);
+    }
+  }
+
+  function abrirCarta() {
+    dialogRef.current?.showModal();
+    void prepararPdf();
+  }
+
+  function guardarPdf() {
+    if (!pdfFile) {
+      void prepararPdf();
+      return;
+    }
+
+    if (
+      typeof navigator.share === "function" &&
+      navigator.canShare?.({ files: [pdfFile] })
+    ) {
+      setPdfMessage(null);
+      void navigator
+        .share({ files: [pdfFile], title: `Carta de ${carta.nombre}` })
+        .catch((error: unknown) => {
+          if (error instanceof DOMException && error.name === "AbortError") return;
+          console.error("No se pudo compartir el PDF de la carta:", error);
+          setPdfMessage("No se pudo abrir las opciones para guardar el PDF.");
+        });
+      return;
+    }
+
+    if (window.matchMedia("(pointer: coarse)").matches) {
+      setPdfMessage(
+        "Este navegador no permite guardar PDF sin abrir su visor. Descargá la imagen PNG.",
+      );
+      return;
+    }
+
+    const url = URL.createObjectURL(pdfFile);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = pdfFile.name;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
   return (
     <>
       <button
         type="button"
-        onClick={() => dialogRef.current?.showModal()}
+        onClick={abrirCarta}
         className="mx-auto mt-3 block aspect-[2/3] w-full max-w-[220px] overflow-hidden rounded-xl border-0 bg-transparent p-0 shadow-lg"
         aria-label={`Ampliar carta de ${carta.nombre}`}
       >
@@ -157,18 +227,32 @@ function CartaColeccionable({ carta }: { carta: CartaMaestro }) {
             className="block w-full rounded-xl"
           />
           <div className="mt-3 grid grid-cols-2 gap-2">
-            {(["png", "pdf"] as const).map((formato) => (
-              <a
-                key={formato}
-                href={`/api/cards/maestros/${carta.id}?formato=${formato}`}
-                onClick={() => dialogRef.current?.close()}
-                className="flex min-h-11 items-center justify-center rounded-lg px-3 py-2 text-center text-xs font-bold no-underline"
-                style={{ background: "var(--gold)", color: "var(--g0)" }}
-              >
-                Descargar {formato === "png" ? "imagen" : "PDF"}
-              </a>
-            ))}
+            <a
+              href={`/api/cards/maestros/${carta.id}?formato=png`}
+              onClick={() => dialogRef.current?.close()}
+              className="flex min-h-11 items-center justify-center rounded-lg px-3 py-2 text-center text-xs font-bold no-underline"
+              style={{ background: "var(--gold)", color: "var(--g0)" }}
+            >
+              Descargar imagen
+            </a>
+            <button
+              type="button"
+              onClick={pdfFile ? guardarPdf : () => void prepararPdf()}
+              disabled={pdfLoading}
+              className="flex min-h-11 items-center justify-center rounded-lg px-3 py-2 text-center text-xs font-bold disabled:opacity-60"
+              style={{ background: "var(--gold)", color: "var(--g0)" }}
+            >
+              {pdfLoading
+                ? "Preparando PDF..."
+                : pdfPreparationFailed
+                  ? "Reintentar PDF"
+                  : "Guardar PDF"}
+            </button>
           </div>
+          <p aria-live="polite" className="mt-2 text-center text-[10px] text-white/80">
+            {pdfMessage ??
+              "En el menú del teléfono, elegí Guardar en Archivos o Descargas."}
+          </p>
         </div>
       </dialog>
     </>
