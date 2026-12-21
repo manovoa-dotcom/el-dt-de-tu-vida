@@ -115,73 +115,98 @@ export default function BotonAnotarse({
 
 function CartaColeccionable({ carta }: { carta: CartaMaestro }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [pdfFile, setPdfFile] = useState<File | null>(null);
-  const [pdfLoading, setPdfLoading] = useState(false);
-  const [pdfPreparationFailed, setPdfPreparationFailed] = useState(false);
-  const [pdfMessage, setPdfMessage] = useState<string | null>(null);
+  const [archivos, setArchivos] = useState<
+    Record<"png" | "pdf", { file: File | null; loading: boolean; failed: boolean }>
+  >({
+    png: { file: null, loading: false, failed: false },
+    pdf: { file: null, loading: false, failed: false },
+  });
+  const formatosPreparando = useRef(new Set<"png" | "pdf">());
+  const [mensajeArchivo, setMensajeArchivo] = useState<string | null>(null);
 
-  async function prepararPdf() {
-    if (pdfFile || pdfLoading) return;
+  async function prepararArchivo(formato: "png" | "pdf") {
+    if (archivos[formato].file || formatosPreparando.current.has(formato)) return;
 
-    setPdfLoading(true);
-    setPdfPreparationFailed(false);
-    setPdfMessage(null);
+    formatosPreparando.current.add(formato);
+    setArchivos((actuales) => ({
+      ...actuales,
+      [formato]: { file: null, loading: true, failed: false },
+    }));
+    setMensajeArchivo(null);
     try {
       const response = await fetch(
-        `/api/cards/maestros/${carta.id}?formato=pdf`,
+        `/api/cards/maestros/${carta.id}?formato=${formato}`,
       );
       if (!response.ok) {
         throw new Error(`La descarga respondió con estado ${response.status}`);
       }
 
       const blob = await response.blob();
-      setPdfFile(new File([blob], `${carta.id}.pdf`, { type: "application/pdf" }));
+      setArchivos((actuales) => ({
+        ...actuales,
+        [formato]: {
+          file: new File([blob], `${carta.id}.${formato}`, {
+            type: formato === "png" ? "image/png" : "application/pdf",
+          }),
+          loading: false,
+          failed: false,
+        },
+      }));
     } catch (error) {
-      console.error("No se pudo preparar el PDF de la carta:", error);
-      setPdfPreparationFailed(true);
-      setPdfMessage("No se pudo preparar el PDF. Tocá para volver a intentar.");
+      console.error(`No se pudo preparar el archivo ${formato} de la carta:`, error);
+      setArchivos((actuales) => ({
+        ...actuales,
+        [formato]: { file: null, loading: false, failed: true },
+      }));
+      setMensajeArchivo(
+        `No se pudo preparar el archivo ${formato.toUpperCase()}. Tocá para volver a intentar.`,
+      );
     } finally {
-      setPdfLoading(false);
+      formatosPreparando.current.delete(formato);
     }
   }
 
   function abrirCarta() {
     dialogRef.current?.showModal();
-    void prepararPdf();
+    void prepararArchivo("png");
+    void prepararArchivo("pdf");
   }
 
-  function guardarPdf() {
-    if (!pdfFile) {
-      void prepararPdf();
+  function guardarArchivo(formato: "png" | "pdf") {
+    const archivo = archivos[formato].file;
+    if (!archivo) {
+      void prepararArchivo(formato);
       return;
     }
 
     if (
       typeof navigator.share === "function" &&
-      navigator.canShare?.({ files: [pdfFile] })
+      navigator.canShare?.({ files: [archivo] })
     ) {
-      setPdfMessage(null);
+      setMensajeArchivo(null);
       void navigator
-        .share({ files: [pdfFile], title: `Carta de ${carta.nombre}` })
+        .share({ files: [archivo], title: `Carta de ${carta.nombre}` })
         .catch((error: unknown) => {
           if (error instanceof DOMException && error.name === "AbortError") return;
-          console.error("No se pudo compartir el PDF de la carta:", error);
-          setPdfMessage("No se pudo abrir las opciones para guardar el PDF.");
+          console.error(`No se pudo compartir el archivo ${formato} de la carta:`, error);
+          setMensajeArchivo(
+            `No se pudieron abrir las opciones para guardar el archivo ${formato.toUpperCase()}.`,
+          );
         });
       return;
     }
 
     if (window.matchMedia("(pointer: coarse)").matches) {
-      setPdfMessage(
-        "Este navegador no permite guardar PDF sin abrir su visor. Descargá la imagen PNG.",
+      setMensajeArchivo(
+        `Este navegador no permite guardar ${formato.toUpperCase()} sin abrir su visor.`,
       );
       return;
     }
 
-    const url = URL.createObjectURL(pdfFile);
+    const url = URL.createObjectURL(archivo);
     const link = document.createElement("a");
     link.href = url;
-    link.download = pdfFile.name;
+    link.download = archivo.name;
     link.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -227,30 +252,25 @@ function CartaColeccionable({ carta }: { carta: CartaMaestro }) {
             className="block w-full rounded-xl"
           />
           <div className="mt-3 grid grid-cols-2 gap-2">
-            <a
-              href={`/api/cards/maestros/${carta.id}?formato=png`}
-              onClick={() => dialogRef.current?.close()}
-              className="flex min-h-11 items-center justify-center rounded-lg px-3 py-2 text-center text-xs font-bold no-underline"
-              style={{ background: "var(--gold)", color: "var(--g0)" }}
-            >
-              Descargar imagen
-            </a>
-            <button
-              type="button"
-              onClick={pdfFile ? guardarPdf : () => void prepararPdf()}
-              disabled={pdfLoading}
-              className="flex min-h-11 items-center justify-center rounded-lg px-3 py-2 text-center text-xs font-bold disabled:opacity-60"
-              style={{ background: "var(--gold)", color: "var(--g0)" }}
-            >
-              {pdfLoading
-                ? "Preparando PDF..."
-                : pdfPreparationFailed
-                  ? "Reintentar PDF"
-                  : "Guardar PDF"}
-            </button>
+            {(["png", "pdf"] as const).map((formato) => (
+              <button
+                key={formato}
+                type="button"
+                onClick={() => guardarArchivo(formato)}
+                disabled={archivos[formato].loading}
+                className="flex min-h-11 items-center justify-center rounded-lg px-3 py-2 text-center text-xs font-bold disabled:opacity-60"
+                style={{ background: "var(--gold)", color: "var(--g0)" }}
+              >
+                {archivos[formato].loading
+                  ? `Preparando ${formato.toUpperCase()}...`
+                  : archivos[formato].failed
+                    ? `Reintentar ${formato.toUpperCase()}`
+                    : `Guardar ${formato === "png" ? "imagen" : "PDF"}`}
+              </button>
+            ))}
           </div>
           <p aria-live="polite" className="mt-2 text-center text-[10px] text-white/80">
-            {pdfMessage ??
+            {mensajeArchivo ??
               "En el menú del teléfono, elegí Guardar en Archivos o Descargas."}
           </p>
         </div>
