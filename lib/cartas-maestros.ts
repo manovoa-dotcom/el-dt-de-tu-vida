@@ -19,6 +19,12 @@ export const CARTAS_MAESTROS: CartaMaestro[] = [
     pdf: "/cards/maestros/Frases alfaro 5.pdf",
   },
   {
+    id: "bielsa-9",
+    nombre: "Marcelo Bielsa",
+    imagen: "/cards/maestros/Frases Bielsa 9.png",
+    pdf: "/cards/maestros/Frases Bielsa 9.pdf",
+  },
+  {
     id: "bambino-1",
     nombre: "Bambino Veira",
     imagen: "/cards/maestros/Frases Bambino 1.png",
