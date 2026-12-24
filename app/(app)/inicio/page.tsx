@@ -11,6 +11,7 @@ import BotonAnotarse from "./BotonAnotarse";
 import NoticiaForm from "./NoticiaForm";
 import NoticiaCard from "./NoticiaCard";
 import MarcarComoLeidas from "./MarcarComoLeidas";
+import CartaMaestrosInicio from "./CartaMaestrosInicio";
 import { obtenerCartaMaestro } from "@/lib/cartas-maestros";
 import {
   formatearFechaAR,
@@ -272,7 +273,6 @@ export default async function InicioPage() {
               anotadosCount={anotadosCount}
               bajaCerrada={bajaCerrada}
               completo={completo}
-              cartaMaestro={cartaMaestro}
             />
           </div>
           {espera > 0 && (
@@ -315,6 +315,10 @@ export default async function InicioPage() {
         </div>
       )}
 
+      <div className="mx-3 mt-4 lg:hidden">
+        <CartaMaestrosInicio carta={cartaMaestro} />
+      </div>
+
       <section className="hidden lg:col-start-1 lg:row-start-2 lg:block lg:rounded-2xl lg:p-4" style={{ background: "linear-gradient(160deg, #1b4f39, #11352a)", border: "1px solid var(--gold)" }}>
         {proximo ? (
           <>
@@ -327,7 +331,7 @@ export default async function InicioPage() {
               <div className="h-full rounded-full" style={{ background: completo ? "var(--or)" : "var(--gold)", width: `${Math.min(100, (anotadosCount / proximo.cupo) * 100)}%` }} />
             </div>
             <div id="onboarding-btn-anotarse-desktop">
-              <BotonAnotarse matchId={proximo.id} miEstado={miEstado} cupo={proximo.cupo} anotadosCount={anotadosCount} bajaCerrada={bajaCerrada} completo={completo} cartaMaestro={cartaMaestro} />
+              <BotonAnotarse matchId={proximo.id} miEstado={miEstado} cupo={proximo.cupo} anotadosCount={anotadosCount} bajaCerrada={bajaCerrada} completo={completo} />
             </div>
             {espera > 0 && <div className="mt-2 text-center text-[10px]" style={{ color: "var(--dim)" }}>Lista de espera: {espera}</div>}
           </>
@@ -337,6 +341,7 @@ export default async function InicioPage() {
             <p className="mt-1 text-xs" style={{ color: "var(--dim)" }}>El próximo partido aparecerá acá.</p>
           </div>
         )}
+        <CartaMaestrosInicio carta={cartaMaestro} />
       </section>
 
       <section className="hidden lg:col-start-1 lg:row-start-3 lg:block lg:rounded-2xl lg:p-4" style={{ background: "var(--g1)", border: "1px solid rgba(255,255,255,0.08)" }}>
